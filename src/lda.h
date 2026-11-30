@@ -57,6 +57,7 @@ class LDA {
     int V; // vocabulary size
     int K; // number of topics
     int N; // total number of words
+
     //std::vector<double> alpha, beta; // parameters for smoothing, size K
     arma::colvec alpha, beta; // parameters for smoothing, size K;
     arma::colvec epsilon;
@@ -72,9 +73,9 @@ class LDA {
 
     // topic transition
     double gamma; // parameter for topic transition
-    std::vector<bool> first; // first[m], documents m are first sentences, size M
+    std::vector<bool> fd; // fd[m], documents m are first sentences, size M
 
-    arma::sp_mat data; // transposed document-feature matrix
+    //arma::sp_mat data; // transposed document-feature matrix
     Texts texts; // individual words
     Texts z; // topic assignments for words, size M x doc.size()
     arma::mat nw; // nw[k][v]: number of instances of word/term v assigned to topic k, size K x V
@@ -173,7 +174,7 @@ void LDA::set_default_values(int k) {
     min_delta = -1.0;
     random = 1234;
     gamma = 0;
-    first = std::vector<bool>(M);
+    fd = std::vector<bool>(M);
     thread = -1;
     fitted = false;
 
@@ -181,11 +182,29 @@ void LDA::set_default_values(int k) {
 
 void LDA::set_data(arma::sp_mat mt, std::vector<bool> first) {
 
-    data = mt.t();
+	arma::sp_mat data = mt.t();
     M = data.n_cols;
     V = data.n_rows;
     N = arma::accu(data);
-    this->first = first;
+
+    ndsum = arma::sum(data, 0);
+    fd = first;
+
+    texts = Texts(M);
+    for (int m = 0; m < M; m++) {
+    	texts[m] = Text(ndsum(m));
+    	arma::sp_mat::const_col_iterator it = data.begin_col(m);
+    	arma::sp_mat::const_col_iterator it_end = data.end_col(m);
+    	int i = 0;
+    	for(; it != it_end; ++it) {
+    		int w = it.row();
+    		int F = *it;
+    		for (int f = 0; f < F; f++) {
+    			texts[m][i] = w;
+    			i++;
+    		}
+    	}
+    }
 
     //printf("M = %d, V = %d\n", M, V);
 }
@@ -219,7 +238,12 @@ int LDA::initialize() {
     nw = arma::mat(K, V, arma::fill::zeros);
     nd = arma::mat(K, M, arma::fill::zeros);
     nwsum = arma::colvec(K, arma::fill::zeros);
-    ndsum = arma::sum(data, 0);
+	//ndsum = arma::sum(data, 0);
+
+//     ndsum = arma::rowvec(M);
+// 	for (int m = 0; m < M; m++) {
+// 		ndsum[m] = texts[m].size();
+// 	}
 
 	// Kalpha = 0;
 	// for (auto& a : alpha)
@@ -231,27 +255,29 @@ int LDA::initialize() {
 	Vbeta = arma::accu(V * beta / K);
 
     // initialize z and texts
-    z = Texts(M);
-    texts = Texts(M);
-    for (int m = 0; m < M; m++) {
-        z[m] = Text(ndsum(m));
-        texts[m] = Text(ndsum(m));
-        arma::sp_mat::const_col_iterator it = data.begin_col(m);
-        arma::sp_mat::const_col_iterator it_end = data.end_col(m);
-        int i = 0;
-        for(; it != it_end; ++it) {
-            int w = it.row();
-            int F = *it;
-            for (int f = 0; f < F; f++) {
-                texts[m][i] = w;
-                i++;
-            }
-        }
-    }
+    //z = Texts(M);
+    // texts = Texts(M);
+    // for (int m = 0; m < M; m++) {
+    //     z[m] = Text(ndsum(m));
+    //     texts[m] = Text(ndsum(m));
+    //     arma::sp_mat::const_col_iterator it = data.begin_col(m);
+    //     arma::sp_mat::const_col_iterator it_end = data.end_col(m);
+    //     int i = 0;
+    //     for(; it != it_end; ++it) {
+    //         int w = it.row();
+    //         int F = *it;
+    //         for (int f = 0; f < F; f++) {
+    //             texts[m][i] = w;
+    //             i++;
+    //         }
+    //     }
+    // }
     //dev::Timer timer;
     //dev::start_timer("Set z", timer);
+    z = Texts(M);
     for (int m = 0; m < M; ++m) {
-        if (texts[m].empty()) continue;
+        //if (texts[m].empty()) continue;
+    	z[m] = Text(ndsum(m));
         for (std::size_t i = 0; i < texts[m].size(); i++) {
             int topic = random_topic(generator);
             int w = texts[m][i];
@@ -313,8 +339,8 @@ void LDA::estimate() {
 #endif
                 // partitions must match first documents when gamma > 0
                 if (gamma > 0) {
-                    while (begin != 0 && !first[begin]) begin--;
-                    while (end != M && !first[end]) end--;
+                    while (begin != 0 && !fd[begin]) begin--;
+                    while (end != M && !fd[end]) end--;
                 }
 
 				// local topic assignment
@@ -332,7 +358,7 @@ void LDA::estimate() {
                                 //prob[k] = 1.0 / K;
                             //    prob = 1.0 / K;
                             //} else {
-                            if (gamma > 0 && !first[m] && m > 0) {
+                            if (gamma > 0 && !fd[m] && m > 0) {
                                 // prob[k] = pow((nd(k, m - 1) + alpha[k]) /
                                 // 	         (ndsum(m - 1) + K * alpha[k]), gamma);
                                 prob = pow((nd.col(m - 1) + alpha) / (ndsum(m - 1) + K * alpha), gamma);
