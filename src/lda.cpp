@@ -1,18 +1,92 @@
 #include "lda.h"
+#include "lib.h"
 using namespace quanteda;
 using namespace arma;
 using namespace std;
 using namespace Rcpp;
 
+// TokensPtr cpp_as_tokens(const arma::sp_mat &mt,
+//                         const CharacterVector &types_) {
+//
+// 	arma::sp_mat data = mt.t();
+// 	arma::rowvec len = arma::sum(data, 0).as_dense();
+// 	std::size_t M = data.n_cols;
+//
+// 	Types types = Rcpp::as<Types>(types_);
+// 	//auto it = std::find(types.begin(), types.end(), "");
+// 	bool padded = types.size() > 0 && types[0] == "";
+// 	int offset = padded ? 0L : -1L;
+//
+// 	Texts texts(M);
+// 	for (std::size_t m = 0; m < M; m++) {
+// 		texts[m] = Text(len(m));
+// 		arma::sp_mat::const_col_iterator it = data.begin_col(m);
+// 		arma::sp_mat::const_col_iterator it_end = data.end_col(m);
+// 		std::size_t i = 0;
+// 		for(; it != it_end; ++it) {
+// 			std::size_t w = it.row();
+// 			std::size_t F = *it;
+// 			for (std::size_t f = 0; f < F; f++) {
+// 				texts[m][i] = w + offset;
+// 				i++;
+// 			}
+// 		}
+// 	}
+//
+// 	TokensObj *ptr = new TokensObj(texts, types, true, padded);
+// 	return TokensPtr(ptr, true);
+// }
+
+Texts cpp_as_data(const arma::sp_mat &dfm) {
+
+	arma::sp_mat tmp = dfm.t();
+	arma::rowvec len = arma::sum(tmp, 0).as_dense();
+	std::size_t M = tmp.n_cols;
+
+	Texts texts(M);
+	for (std::size_t m = 0; m < M; m++) {
+		texts[m] = Text(len(m));
+		arma::sp_mat::const_col_iterator it = tmp.begin_col(m);
+		arma::sp_mat::const_col_iterator it_end = tmp.end_col(m);
+		std::size_t i = 0;
+		for(; it != it_end; ++it) {
+			std::size_t w = it.row();
+			std::size_t F = *it;
+			for (std::size_t f = 0; f < F; f++) {
+				texts[m][i] = w;
+				i++;
+			}
+		}
+	}
+	return texts;
+}
+
+Texts cpp_as_data(const TokensPtr &tokens) {
+
+	if (tokens->padded) // zero-based
+		return tokens->texts;
+
+	std::size_t H = tokens->texts.size();
+	Texts texts(H);
+	for (std::size_t h = 0; h < H; h++) {
+		for (std::size_t i = 0; i < I; i++) {
+			texts[h][i] = tokens->texts[h][i] - 1L;
+		}
+	}
+	return texts;
+}
+
 // [[Rcpp::export]]
-List cpp_lda(arma::sp_mat &mt, int k, int max_iter, double min_delta,
+List cpp_lda(const TokensPtr &data, int k, int max_iter, double min_delta,
              std::vector<double> alpha, std::vector<double> beta, double gamma,
              arma::sp_mat &seeds, arma::sp_mat &words,
              std::vector<bool> &first, double adjust,
              int random, int batch, bool verbose= false, int threads = -1) {
 
+	Texts data;
+	if ()
     LDA lda(k, alpha, beta, gamma, max_iter, min_delta, adjust, random, batch, verbose, threads);
-    lda.set_data(mt, first);
+    lda.set_data(data, first);
     lda.set_fitted(words);
 
     if (lda.initialize() == 0) {
@@ -46,4 +120,12 @@ List cpp_lda(arma::sp_mat &mt, int k, int max_iter, double min_delta,
                         Rcpp::Named("words") = wrap(lda.nw.to_smat())); // TODO: change to zeta?
 }
 
+
+/***R
+library(quanteda)
+toks <- tokens(c("a b", "b c .", "d"), remove_punct = TRUE, padding = TRUE)
+dfmt <- dfm(toks)
+quanteda:::cpp_as_list(cpp_to_tokens(dfmt, featnames(dfmt)))
+unclass(toks)
+*/
 
