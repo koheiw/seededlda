@@ -11,6 +11,12 @@ dfmt <- dfm(toks) |>
     dfm_remove(stopwords(), min_nchar = 2)  |>
     dfm_trim(max_docfreq = 0.1, docfreq_type = "prop")
 
+out <- seededlda::textmodel_lda(
+	dfmt, k = 20, verbose = TRUE, batch_size = 0.01,
+	max_iter = 500,
+)
+
+
 microbenchmark::microbenchmark(
     old = seededlda.old::textmodel_lda(
     	dfmt, k = 20, verbose = TRUE, batch_size = 0.01,
@@ -20,6 +26,6 @@ microbenchmark::microbenchmark(
     	dfmt, k = 20, verbose = TRUE, batch_size = 0.01,
     	max_iter = 500,
     ),
-    times = 10
+    times = 3
 )
 
