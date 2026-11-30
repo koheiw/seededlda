@@ -168,7 +168,7 @@ topics.textmodel_lda <- function(x, min_prob = 0, select = NULL) {
     result <- factor(k, labels = colnames(theta),
                      levels = seq_len(ncol(theta)))
     names(result) <- rownames(theta)
-    result[rowSums(x$data) == 0 | l] <- NA
+    result[rowSums(x$data) == 0 | l] <- NA # TODO: flat empty documents without data
     return(result)
 }
 
