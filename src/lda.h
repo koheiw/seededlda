@@ -222,7 +222,8 @@ void LDA::set_data(const Texts &tokens, std::vector<bool> first) {
 	ndsum = arma::rowvec(M, arma::fill::zeros);
 	for (int m = 0; m < M; m++) {
 		for (auto& t : texts[m]) {
-			if ((int)t > V) V = t;
+			//if (!padded) t--;
+			if ((int)t >= V) V = t + 1;
 			N++;
 			ndsum[m]++;
 		}
@@ -266,7 +267,7 @@ int LDA::initialize() {
 // 	for (int m = 0; m < M; m++) {
 // 		ndsum[m] = texts[m].size();
 // 	}
-
+Rcout << "here0\n";
 	// Kalpha = 0;
 	// for (auto& a : alpha)
 	// 	Kalpha += a;
@@ -297,12 +298,14 @@ int LDA::initialize() {
     //dev::Timer timer;
     //dev::start_timer("Set z", timer);
     z = Texts(M);
-    for (int m = 0; m < M; ++m) {
+    for (int m = 0; m < M; m++) {
         //if (texts[m].empty()) continue;
     	z[m] = Text(ndsum(m));
+    	//Rcout << "here1.2\n";
         for (std::size_t i = 0; i < texts[m].size(); i++) {
             int topic = random_topic(generator);
             int w = texts[m][i];
+            //printf("topic = %d, m = %d, w = %d\n", topic, m, w);
             z[m][i] = topic;
             // number of words in document m assigned to topic j
             nd(topic, m) += 1;
@@ -312,8 +315,8 @@ int LDA::initialize() {
             nwsum(topic) += 1;
         }
     }
+    //printf("topic = %d, m = %d, w = %d\n", topic, m, w);
     //dev::stop_timer("Set z", timer);
-
     // compute epsilon by the size of topics
 	if (adjust > 0) {
 	    //for (int k = 0; k < K; k++) {

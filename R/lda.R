@@ -133,6 +133,18 @@ textmodel_lda.dfm <- function(
     	NULL, words, batch_size, verbose)
 }
 
+#' @export
+textmodel_lda.tokens_xptr <- function(
+		x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, gamma = 0,
+		adjust_alpha = 0.0, model = NULL, update_model = FALSE, batch_size = 1.0,
+		verbose = quanteda_options("verbose")
+) {
+	label <- paste0("topic", seq_len(k))
+	words <- NULL
+	lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
+		NULL, words, batch_size, verbose)
+}
+
 is.textmodel_lda <- function(x) {
     "textmodel_lda" %in% class(x)
 }
@@ -152,10 +164,17 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     batch_size <- check_double(batch_size, min = 0, max = 1)
     verbose <- check_logical(verbose, strict = TRUE)
 
+    if (is.dfm(x)) {
+    	feat <- featnames(x)
+    } else {
+    	feat <- c("", types(x))
+    }
+
     if (is.null(seeds))
-        seeds <- Matrix::Matrix(0, nrow = nfeat(x), ncol = k)
+    	seeds <- Matrix::Matrix(0, nrow = length(feat), ncol = k)
     if (is.null(words))
-        words <- Matrix::Matrix(0, nrow = nfeat(x), ncol = k)
+    	words <- Matrix::Matrix(0, nrow = length(feat), ncol = k)
+
     if (auto_iter) {
         min_delta <- 0.0
     } else {
@@ -182,9 +201,9 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
                       as(seeds, "dgCMatrix"), as(words, "dgCMatrix"),
                       first, adjust_alpha, random, batch, verbose, get_threads())
 
-    dimnames(result$words) <- list(colnames(x), label)
-    dimnames(result$phi) <- list(label, colnames(x))
-    dimnames(result$theta) <- list(rownames(x), label)
+    dimnames(result$words) <- list(feat, label)
+    dimnames(result$phi) <- list(label, feat)
+    dimnames(result$theta) <- list(docnames(x), label)
     result$data <- x
     result$batch_size <- batch_size
     result$concatenator <- meta(x, field = "concatenator", type = "object")

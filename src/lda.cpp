@@ -26,7 +26,6 @@ List cpp_lda(const SEXP x, int k, int max_iter, double min_delta,
 		lda.set_data(xptr->texts, first);
 	}
     lda.set_fitted(words);
-	//return List::create();
     if (lda.initialize() == 0) {
         bool seeded = arma::accu(seeds) > 0;
         if (seeded) {
