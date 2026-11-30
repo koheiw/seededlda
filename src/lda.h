@@ -67,7 +67,7 @@ class LDA {
     double gamma; // parameter for topic transition
     std::vector<bool> first; // first[i], documents i are first sentence, size M
 
-    arma::sp_mat data; // transposed document-feature matrix
+    //arma::sp_mat data; // transposed document-feature matrix
     Texts texts; // individual words
     Texts z; // topic assignments for words, size M x doc.size()
     Array nw; // nw[i][j]: number of instances of word/term i assigned to topic j, size V x K
@@ -98,7 +98,7 @@ class LDA {
 
     // set default values for variables
     void set_default_values(int k);
-    void set_data(arma::sp_mat mt, std::vector<bool> first);
+    void set_data(DataPtr xptr, std::vector<bool> first);
     void set_fitted(arma::sp_mat mt);
 
     // init for estimation
@@ -168,12 +168,14 @@ void LDA::set_default_values(int k) {
 
 }
 
-void LDA::set_data(arma::sp_mat mt, std::vector<bool> first) {
+void LDA::set_data(DataPtr xptr, std::vector<bool> first) {
 
-    data = mt.t();
-    M = data.n_cols;
-    V = data.n_rows;
-    N = arma::accu(data);
+	texts = xptr->texts;
+    //M = data.n_cols;
+    M = xptr->texts.size();
+    //V = data.n_rows;
+    V = xptr->types.size();
+    N = xptr->ntoken;
     this->first = first;
 
     //printf("M = %d, V = %d\n", M, V);
@@ -219,22 +221,22 @@ int LDA::initialize() {
 
     // initialize z and texts
     z = Texts(M);
-    texts = Texts(M);
-    for (int m = 0; m < M; m++) {
-        z[m] = Text(ndsum.at(m));
-        texts[m] = Text(ndsum.at(m));
-        arma::sp_mat::const_col_iterator it = data.begin_col(m);
-        arma::sp_mat::const_col_iterator it_end = data.end_col(m);
-        int i = 0;
-        for(; it != it_end; ++it) {
-            int w = it.row();
-            int F = *it;
-            for (int f = 0; f < F; f++) {
-                texts[m][i] = w;
-                i++;
-            }
-        }
-    }
+    // texts = Texts(M);
+    // for (int m = 0; m < M; m++) {
+    //     z[m] = Text(ndsum.at(m));
+    //     texts[m] = Text(ndsum.at(m));
+    //     arma::sp_mat::const_col_iterator it = data.begin_col(m);
+    //     arma::sp_mat::const_col_iterator it_end = data.end_col(m);
+    //     int i = 0;
+    //     for(; it != it_end; ++it) {
+    //         int w = it.row();
+    //         int F = *it;
+    //         for (int f = 0; f < F; f++) {
+    //             texts[m][i] = w;
+    //             i++;
+    //         }
+    //     }
+    // }
     //dev::Timer timer;
     //dev::start_timer("Set z", timer);
     for (int m = 0; m < M; ++m) {
