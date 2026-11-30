@@ -106,7 +106,8 @@ class LDA {
 
     // set default values for variables
     void set_default_values(int k);
-    void set_data(arma::sp_mat mt, std::vector<bool> first);
+    void set_data(const arma::sp_mat &dfm, std::vector<bool> first);
+    void set_data(const Texts &tokens, std::vector<bool> first);
     void set_fitted(arma::sp_mat mt);
 
     // init for estimation
@@ -180,21 +181,21 @@ void LDA::set_default_values(int k) {
 
 }
 
-void LDA::set_data(arma::sp_mat mt, std::vector<bool> first) {
+void LDA::set_data(const arma::sp_mat &dfm, std::vector<bool> first) {
 
-	arma::sp_mat data = mt.t();
-    M = data.n_cols;
-    V = data.n_rows;
-    N = arma::accu(data);
+	arma::sp_mat tmp = dfm.t();
+	fd = first;
 
-    ndsum = arma::sum(data, 0);
-    fd = first;
+    M = tmp.n_cols;
+    V = tmp.n_rows;
+    N = arma::accu(tmp);
+    ndsum = arma::sum(tmp, 0);
 
     texts = Texts(M);
     for (int m = 0; m < M; m++) {
     	texts[m] = Text(ndsum(m));
-    	arma::sp_mat::const_col_iterator it = data.begin_col(m);
-    	arma::sp_mat::const_col_iterator it_end = data.end_col(m);
+    	arma::sp_mat::const_col_iterator it = tmp.begin_col(m);
+    	arma::sp_mat::const_col_iterator it_end = tmp.end_col(m);
     	int i = 0;
     	for(; it != it_end; ++it) {
     		int w = it.row();
@@ -205,8 +206,29 @@ void LDA::set_data(arma::sp_mat mt, std::vector<bool> first) {
     		}
     	}
     }
+    printf("M = %d, V = %d\n", M, V);
+    //Rcout << ndsum << "\n";
+}
 
-    //printf("M = %d, V = %d\n", M, V);
+void LDA::set_data(const Texts &tokens, std::vector<bool> first) {
+
+	texts = tokens;
+	fd = first;
+
+	M = texts.size();
+	V = 0;
+	N = 0;
+
+	ndsum = arma::rowvec(M, arma::fill::zeros);
+	for (int m = 0; m < M; m++) {
+		for (auto& t : texts[m]) {
+			if ((int)t > V) V = t;
+			N++;
+			ndsum[m]++;
+		}
+	}
+	printf("M = %d, V = %d\n", M, V);
+	//Rcout << ndsum << "\n";
 }
 
 void LDA::set_fitted(arma::sp_mat words) {

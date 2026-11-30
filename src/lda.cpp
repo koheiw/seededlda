@@ -9,15 +9,24 @@ NumericVector to_vector(const arma::colvec& v) {
 }
 
 // [[Rcpp::export]]
-List cpp_lda(arma::sp_mat &mt, int k, int max_iter, double min_delta,
+List cpp_lda(const SEXP x, int k, int max_iter, double min_delta,
              std::vector<double> alpha, std::vector<double> beta, double gamma,
              arma::sp_mat &seeds, arma::sp_mat &words,
              std::vector<bool> &first, double adjust,
              int random, int batch, bool verbose= false, int threads = -1) {
 
     LDA lda(k, alpha, beta, gamma, max_iter, min_delta, adjust, random, batch, verbose, threads);
-    lda.set_data(mt, first);
+	if (Rf_isS4(x)) {
+		Rcout << "dfm\n";
+		arma::sp_mat dfm = Rcpp::as<arma::sp_mat>(x);
+    	lda.set_data(dfm, first);
+	} else {
+		Rcout << "tokens\n";
+		TokensPtr xptr = Rcpp::as<TokensPtr>(x);
+		lda.set_data(xptr->texts, first);
+	}
     lda.set_fitted(words);
+	//return List::create();
     if (lda.initialize() == 0) {
         bool seeded = arma::accu(seeds) > 0;
         if (seeded) {
