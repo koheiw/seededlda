@@ -255,7 +255,7 @@ int LDA::initialize() {
 	// Vbeta = 0;
 	// for (auto& b : beta)
 	// 	Vbeta += V * b / K;
-	Vbeta = arma::accu(V * beta / K);
+	Vbeta = arma::accu(V * beta / K); // NOTE: remove K ?
 
     // initialize z and texts
     //z = Texts(M);
@@ -283,7 +283,7 @@ int LDA::initialize() {
     	z[m] = Text((int)ndsum(m));
     	//z[m] = Text(ndsum(m));
         for (std::size_t i = 0; i < texts[m].size(); i++) {
-            int topic = random_topic(generator);
+            unsigned int topic = random_topic(generator);
             int w = texts[m][i];
             z[m][i] = topic;
             // number of words in document m assigned to topic j
@@ -294,6 +294,8 @@ int LDA::initialize() {
             nwsum(topic) += 1;
         }
     }
+    Rcout << ndsum << "\n";
+    Rcout << nwsum << "\n";
     //dev::stop_timer("Set z", timer);
 
     // compute epsilon by the size of topics
@@ -429,14 +431,15 @@ int LDA::sample(int m, int n, int w,
     //std::vector<double> p(K, 0);
 
     // do multinomial sampling via cumulative method
+    // arma::colvec p0(K, arma::fill::zeros);
     // for (int k = 0; k < K; k++) {
     // 	if (fitted) {
-    // 		p[k] = ((nw(k, w) + nw__(k, w) + nw_ft(k, w) + beta[k]) /
+    // 		p0[k] = ((nw(k, w) + nw__(k, w) + nw_ft(k, w) + beta[k]) /
     // 			    (nwsum(k) + nwsum__(k) + nwsum_ft(k) + Vbeta)) *
     // 			   ((nd(k, m) + alpha[k]) /
     // 			    (ndsum(m) + Kalpha)) * prob[k];
     // 	} else {
-    // 		p[k] = ((nw(k, w) + nw__(k, w) + beta[k]) /
+    // 		p0[k] = ((nw(k, w) + nw__(k, w) + beta[k]) /
     // 			    (nwsum(k) + nwsum__(k) + Vbeta)) *
     // 			   ((nd(k, m) + alpha[k]) /
     // 				(ndsum(m) + Kalpha)) * prob[k];
@@ -453,13 +456,18 @@ int LDA::sample(int m, int n, int w,
 	         (nwsum + nwsum__ + Vbeta)) %
 	        ((nd.col(m) + alpha) / (ndsum(m) + Kalpha)) % prob;
     }
-    //Rcout << p << "\n";
+
+
+    // for (int k = 1; k < K; k++) {
+    //     p0[k] += p0[k - 1];
+    // }
+    //Rcout << "p0\n";
+    //Rcout << p0 << "\n";
+
     // cumulate multinomial parameters
     p = arma::cumsum(p);
-    // for (int k = 1; k < K; k++) {
-    //     p[k] += p[k - 1];
-    // }
-
+    //Rcout << "p\n";
+    //Rcout << p << "\n";
 
     // scaled sample because of unnormalized p[]
     double u = random_prob(generator) * p[K - 1];
@@ -487,7 +495,8 @@ void LDA::compute_theta() {
 		for (auto& a : alpha)
 			Kalpha += a;
 	}
-
+	// Rcout << arma::sum(nd, 0) << "\n";
+	// Rcout << ndsum << "\n";
     for (int m = 0; m < M; m++) {
         for (int k = 0; k < K; k++) {
             theta(m, k) = (nd(k, m) + alpha[k]) / (ndsum(m) + Kalpha);
