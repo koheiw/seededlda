@@ -294,8 +294,6 @@ int LDA::initialize() {
             nwsum(topic) += 1;
         }
     }
-    Rcout << ndsum << "\n";
-    Rcout << nwsum << "\n";
     //dev::stop_timer("Set z", timer);
 
     // compute epsilon by the size of topics
