@@ -69,7 +69,7 @@ class LDA {
     int random; // seed for random number generation
     int batch; // size of subsets to distribute
     bool verbose; // print progress messages
-    int thread; // numebr of thread in parallel processing
+    int thread; // numeber of thread in parallel processing
 
     // topic transition
     double gamma; // parameter for topic transition
@@ -106,7 +106,7 @@ class LDA {
 
     // set default values for variables
     void set_default_values(int k);
-    void set_data(arma::sp_mat mt, std::vector<bool> first);
+    void set_data(const arma::sp_mat &mt, const std::vector<bool> &first);
     void set_fitted(arma::sp_mat mt);
 
     // init for estimation
@@ -180,12 +180,15 @@ void LDA::set_default_values(int k) {
 
 }
 
-void LDA::set_data(arma::sp_mat mt, std::vector<bool> first) {
+void LDA::set_data(const arma::sp_mat &mt, const std::vector<bool> &first) {
 
 	arma::sp_mat data = mt.t();
     M = data.n_cols;
     V = data.n_rows;
     N = arma::accu(data);
+
+	if ((int)first.size() != M)
+		throw std::invalid_argument("Invalid first");
 
     ndsum = arma::sum(data, 0);
     fd = first;
@@ -277,7 +280,8 @@ int LDA::initialize() {
     z = Texts(M);
     for (int m = 0; m < M; ++m) {
         //if (texts[m].empty()) continue;
-    	z[m] = Text(ndsum(m));
+    	z[m] = Text((int)ndsum(m));
+    	//z[m] = Text(ndsum(m));
         for (std::size_t i = 0; i < texts[m].size(); i++) {
             int topic = random_topic(generator);
             int w = texts[m][i];
@@ -346,7 +350,7 @@ void LDA::estimate() {
 				// local topic assignment
                 arma::mat nw__(K, V);
                 arma::colvec nwsum__(K);
-                arma::colvec prob(K, arma::fill::value(1.0 / K));
+                arma::colvec prob(K);//(K, arma::fill::value(1.0 / K));
                 int change__ = 0;
                 for (int i = 0; i < iter_inc; i++) {
                     //for (int m = r.begin(); m < r.end(); ++m) {
@@ -354,11 +358,9 @@ void LDA::estimate() {
                         // topic of the previous document
 
                         //for (int k = 0; k < K; k++) {
-                            //if (gamma == 0 || first[m] || m == 0) {
-                                //prob[k] = 1.0 / K;
-                            //    prob = 1.0 / K;
-                            //} else {
-                            if (gamma > 0 && !fd[m] && m > 0) {
+                            if (gamma == 0 || fd[m] || m == 0) {
+                            	prob.fill(1.0 / K);
+                            } else {
                                 // prob[k] = pow((nd(k, m - 1) + alpha[k]) /
                                 // 	         (ndsum(m - 1) + K * alpha[k]), gamma);
                                 prob = pow((nd.col(m - 1) + alpha) / (ndsum(m - 1) + K * alpha), gamma);
