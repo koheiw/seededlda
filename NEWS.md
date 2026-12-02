@@ -1,3 +1,7 @@
+## Changes in v1.5.0
+
+- Replace C++ for-loops with vectorized operations using Armadillo.
+
 ## Changes in v1.4.4
 
 - Fix texts to pass checks on CRAN.

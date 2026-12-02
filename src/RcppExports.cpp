@@ -25,8 +25,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< std::vector<double> >::type alpha(alphaSEXP);
     Rcpp::traits::input_parameter< std::vector<double> >::type beta(betaSEXP);
     Rcpp::traits::input_parameter< double >::type gamma(gammaSEXP);
-    Rcpp::traits::input_parameter< arma::sp_mat& >::type seeds(seedsSEXP);
-    Rcpp::traits::input_parameter< arma::sp_mat& >::type words(wordsSEXP);
+    Rcpp::traits::input_parameter< const arma::sp_mat& >::type seeds(seedsSEXP);
+    Rcpp::traits::input_parameter< const arma::sp_mat& >::type words(wordsSEXP);
     Rcpp::traits::input_parameter< std::vector<bool>& >::type first(firstSEXP);
     Rcpp::traits::input_parameter< double >::type adjust(adjustSEXP);
     Rcpp::traits::input_parameter< int >::type random(randomSEXP);
