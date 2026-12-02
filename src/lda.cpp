@@ -9,31 +9,30 @@ NumericVector to_vector(const arma::colvec& v) {
 }
 
 // [[Rcpp::export]]
-List cpp_lda(arma::sp_mat &mt, int k, int max_iter, double min_delta,
+List cpp_lda(const arma::sp_mat &mt, int k, int max_iter, double min_delta,
              std::vector<double> alpha, std::vector<double> beta, double gamma,
-             arma::sp_mat &seeds, arma::sp_mat &words,
+             const arma::sp_mat &seeds, const arma::sp_mat &words,
              std::vector<bool> &first, double adjust,
              int random, int batch, bool verbose= false, int threads = -1) {
 
     LDA lda(k, alpha, beta, gamma, max_iter, min_delta, adjust, random, batch, verbose, threads);
     lda.set_data(mt, first);
     lda.set_fitted(words);
+    lda.set_seed(seeds);
     if (lda.initialize() == 0) {
-        bool seeded = arma::accu(seeds) > 0;
-        if (seeded) {
-            if ((int)seeds.n_rows != lda.K || (int)seeds.n_cols != lda.V)
-                throw std::invalid_argument("Invalid seed matrix");
-            arma::mat nw_ss(seeds);
-            arma::colvec nwsum_ss(arma::sum(nw_ss, 1));
-            lda.nw += nw_ss; // set pseudo count
-            lda.estimate(); // TODO: add LDA::set_seed
-            lda.nwsum += nwsum_ss;
-        } else {
-            lda.estimate();
-        }
+    	lda.estimate();
+        // if (seeded) {
+        //     if ((int)seeds.n_rows != lda.K || (int)seeds.n_cols != lda.V)
+        //         throw std::invalid_argument("Invalid seed matrix");
+        //     arma::mat nw_ss(seeds);
+        //     arma::colvec nwsum_ss(arma::sum(nw_ss, 1));
+        //     lda.nw += nw_ss; // set pseudo count
+        //     lda.estimate(); // TODO: add LDA::set_seed
+        //     lda.nwsum += nwsum_ss;
+        // } else {
+        //     lda.estimate();
+        // }
     }
-    lda.compute_theta(); // TODO: move to estimate()
-    lda.compute_phi(); // TODO: move to estimate()
 
     return List::create(Rcpp::Named("k") = lda.K,
                         Rcpp::Named("max_iter") = lda.max_iter,

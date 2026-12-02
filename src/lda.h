@@ -88,6 +88,11 @@ class LDA {
     arma::mat nw_ft;
     arma::colvec nwsum_ft;
 
+    // seed words
+	bool seeded;
+    arma::mat nw_sw;
+	arma::colvec nwsum_sw;
+
     // estimated parameters
     arma::mat theta; // theta: document-topic distributions, size M x K
     arma::mat phi; // phi: topic-word distributions, size K x V
@@ -107,7 +112,8 @@ class LDA {
     // set default values for variables
     void set_default_values(int k);
     void set_data(const arma::sp_mat &mt, const std::vector<bool> &first);
-    void set_fitted(arma::sp_mat mt);
+    void set_fitted(const arma::sp_mat &mt);
+    void set_seed(const arma::sp_mat &mt);
 
     // init for estimation
     int initialize();
@@ -177,6 +183,7 @@ void LDA::set_default_values(int k) {
     fd = std::vector<bool>(M);
     thread = -1;
     fitted = false;
+    seeded = false;
 
 }
 
@@ -212,17 +219,28 @@ void LDA::set_data(const arma::sp_mat &mt, const std::vector<bool> &first) {
     //printf("M = %d, V = %d\n", M, V);
 }
 
-void LDA::set_fitted(arma::sp_mat words) {
-
-    if ((int)words.n_rows != V || (int)words.n_cols != K) {
-        throw std::invalid_argument("Invalid word matrix");
-    }
+void LDA::set_fitted(const arma::sp_mat &words) {
 	if (arma::accu(words) > 0) {
+	    if ((int)words.n_rows != V || (int)words.n_cols != K)
+	        throw std::invalid_argument("Invalid word matrix");
 	    if (verbose)
 	        Rprintf(" ...loading fitted model\n");
 	    nw_ft = arma::mat(words.t());
 	    nwsum_ft = arma::sum(nw_ft, 1);
 	    fitted = true;
+	}
+}
+
+void LDA::set_seed(const arma::sp_mat &seeds) {
+
+	if (arma::accu(seeds) > 0) {
+		if ((int)seeds.n_rows != K || (int)seeds.n_cols != V)
+			throw std::invalid_argument("Invalid seed matrix");
+		if (verbose)
+			Rprintf(" ...setting seed words\n");
+		nw_sw = arma::mat(seeds);
+		nwsum_sw = arma::sum(nw_sw, 1);
+		seeded = true;
 	}
 }
 
@@ -241,6 +259,7 @@ int LDA::initialize() {
     nw = arma::mat(K, V, arma::fill::zeros);
     nd = arma::mat(K, M, arma::fill::zeros);
     nwsum = arma::colvec(K, arma::fill::zeros);
+
 	//ndsum = arma::sum(data, 0);
 
 //     ndsum = arma::rowvec(M);
@@ -307,6 +326,9 @@ int LDA::initialize() {
 }
 
 void LDA::estimate() {
+
+	if (seeded)
+		nw += nw_sw;
 
     if (verbose && thread > 1 && batch != M) {
         Rprintf(" ...using up to %d threads for distributed computing\n", thread);
@@ -410,8 +432,15 @@ void LDA::estimate() {
         change_pv = change;
         iter += iter_inc;
     }
+
+    if (seeded)
+    	nwsum += nwsum_sw;
     if (verbose)
         Rprintf(" ...computing theta and phi\n");
+
+    compute_theta();
+    compute_phi();
+
     if (verbose)
         Rprintf(" ...complete\n");
 }
