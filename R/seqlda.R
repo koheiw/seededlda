@@ -33,16 +33,18 @@
 #' topics(lda_seq)
 #' }
 textmodel_seqlda <- function(
-        x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, batch_size = 1.0,
-        model = NULL, verbose = quanteda_options("verbose")
+        x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1,
+        batch_size = 1.0, model = NULL, include_data = TRUE,
+        verbose = quanteda_options("verbose")
 ) {
     UseMethod("textmodel_seqlda")
 }
 #' @export
 textmodel_seqlda.dfm <- function(
         x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, batch_size = 1.0,
-        model = NULL, verbose = quanteda_options("verbose")
+        model = NULL, include_data = TRUE, verbose = quanteda_options("verbose")
 ) {
     textmodel_lda(x, k = k, max_iter = max_iter, auto_iter = auto_iter, alpha = alpha, beta = beta,
-                  gamma = 0.5, batch_size = batch_size, model = model, verbose = verbose)
+                  gamma = 0.5, batch_size = batch_size, model = model, include_data = include_data,
+    			  verbose = verbose)
 }

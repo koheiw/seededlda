@@ -52,6 +52,8 @@ words.}
 proportion) for distributed computing; it is disabled when a batch include
 all the documents \code{batch_size = 1.0}. See details.}
 
+\item{include_data}{if \code{TRUE}, save \code{x} in the fitted object.}
+
 \item{verbose}{logical; if \code{TRUE} print diagnostic information during
 fitting.}
 }
@@ -69,6 +71,7 @@ Returns a list of model parameters:
 \item{phi}{the posterior distribution of words over topics.}
 \item{theta}{the posterior distribution of topics over documents.}
 \item{words}{the raw frequency count of words assigned to topics.}
+\item{ntoken}{the number of tokens in each document.}
 \item{data}{the original input of \code{x}.}
 \item{concatenator}{the concatenator in \code{x}.}
 \item{call}{the command used to execute the function.}

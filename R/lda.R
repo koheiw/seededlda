@@ -25,6 +25,7 @@
 #'   parameters from an existing model. See details.
 #' @param update_model if `TRUE`, update the terms of `model` to recognize unseen
 #'   words.
+#' @param include_data if `TRUE`, save `x` in the fitted object.
 #' @details If `auto_iter = TRUE`, the iteration stops even before `max_iter`
 #'   when `delta <= 0`. `delta` is computed to measure the changes in the number
 #'   of words whose topics are updated by the Gibbs sampler in every 100
@@ -63,6 +64,7 @@
 #'   \item{phi}{the posterior distribution of words over topics.}
 #'   \item{theta}{the posterior distribution of topics over documents.}
 #'   \item{words}{the raw frequency count of words assigned to topics.}
+#'   \item{ntoken}{the number of tokens in each document.}
 #'   \item{data}{the original input of `x`.}
 #'   \item{concatenator}{the concatenator in `x`.}
 #'   \item{call}{the command used to execute the function.}
@@ -198,25 +200,29 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     random <- sample.int(.Machine$integer.max, 1) # seed for random number generation
     batch <- ceiling(ndoc(x) * batch_size)
 
-    result <- cpp_lda(x, k, max_iter, min_delta, alpha, beta, gamma,
-                      as(seeds, "dgCMatrix"), as(words, "dgCMatrix"),
-                      first, adjust_alpha, random, batch, verbose, get_threads())
+    temp <- cpp_lda(x, k, max_iter, min_delta, alpha, beta, gamma,
+                    as(seeds, "dgCMatrix"), as(words, "dgCMatrix"),
+                    first, adjust_alpha, random, batch, verbose, get_threads())
 
-    dimnames(result$words) <- list(feat, label)
-    dimnames(result$phi) <- list(label, feat)
-    dimnames(result$theta) <- list(docnames(x), label)
+    dimnames(temp$words) <- list(colnames(x), label)
+    dimnames(temp$phi) <- list(label, colnames(x))
+    dimnames(temp$theta) <- list(rownames(x), label)
     if (include_data) {
     	if (is.dfm(x)) {
-    		result$data <- x
+    		temp$data <- x
     	} else if (is.tokens_xptr(x)) {
-    		result$data <- as.tokens(x)
+    		temp$data <- as.tokens(x)
     	}
+    } else {
+    	temp$data <- NULL
     }
-    result$ntoken <- ntoken(x)
-    result$batch_size <- batch_size
-    result$concatenator <- meta(x, field = "concatenator", type = "object")
-    result$call <- try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)
-    result$version <- utils::packageVersion("seededlda")
-    class(result) <- c("textmodel_lda", "textmodel", "list")
-    return(result)
+
+    build_lda(
+      model = temp,
+      batch_size = batch_size,
+      concatenator = meta(x, field = "concatenator", type = "object"),
+      ntoken = ntoken(x),
+      call = try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)
+    )
+
 }
