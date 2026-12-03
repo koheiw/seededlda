@@ -99,8 +99,8 @@ class LDA {
 
     // random number generators
     std::default_random_engine generator;
-    std::uniform_real_distribution<double> random_prob;
     std::uniform_int_distribution<int> random_topic;
+    std::uniform_real_distribution<double> random_prob;
 
     // --------------------------------------
 
@@ -121,7 +121,8 @@ class LDA {
     // estimate LDA model using Gibbs sampling
     void estimate();
     int sample(int m, int n, int w, const arma::colvec &prob,
-               arma::mat &nw__, arma::colvec &nwsum__);
+               arma::mat &nw__, arma::colvec &nwsum__,
+               std::default_random_engine &generator__);
     void compute_theta();
     void compute_phi();
 
@@ -357,12 +358,16 @@ void LDA::estimate() {
         tbb::task_arena arena(thread);
         arena.execute([&]{
             tbb::parallel_for(tbb::blocked_range<int>(0, M, batch), [&](tbb::blocked_range<int> r) {
+
                 int begin = r.begin();
                 int end = r.end();
 #else
                 int begin = 0;
                 int end = M;
 #endif
+                // local generator
+                std::default_random_engine generator__ = generator;
+
                 // partitions must match first documents when gamma > 0
                 if (gamma > 0) {
                     while (begin != 0 && !fd[begin]) begin--;
@@ -392,7 +397,8 @@ void LDA::estimate() {
                         if (texts[m].empty()) continue;
                         for (std::size_t n = 0; n < texts[m].size(); n++) {
                             int w = texts[m][n];
-                            unsigned int topic = sample(m, n, w, prob, nw__, nwsum__);
+                            unsigned int topic = sample(m, n, w, prob, nw__, nwsum__,
+                                                        generator__);
                             if (z[m][n] != topic) {
                                 change__++;
                                 z[m][n] = topic;
@@ -447,7 +453,8 @@ void LDA::estimate() {
 
 int LDA::sample(int m, int n, int w,
                 const arma::colvec &prob,
-                arma::mat &nw__, arma::colvec &nwsum__) {
+                arma::mat &nw__, arma::colvec &nwsum__,
+                std::default_random_engine &generator__) {
 
     // remove z_i from the count variables
     int topic = z[m][n];
@@ -497,7 +504,7 @@ int LDA::sample(int m, int n, int w,
     //Rcout << p << "\n";
 
     // scaled sample because of unnormalized p[]
-    double u = random_prob(generator) * p[K - 1];
+    double u = random_prob(generator__) * p[K - 1];
 
     // inverse-CDF sampling
     for (int k = 0; k < K; k++) {
