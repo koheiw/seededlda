@@ -13,6 +13,7 @@ textmodel_seqlda(
   beta = 0.1,
   batch_size = 1,
   model = NULL,
+  include_data = TRUE,
   verbose = quanteda_options("verbose")
 )
 }
@@ -36,6 +37,8 @@ all the documents \code{batch_size = 1.0}. See details.}
 
 \item{model}{a fitted LDA model; if provided, \code{textmodel_lda()} inherits
 parameters from an existing model. See details.}
+
+\item{include_data}{if \code{TRUE}, save \code{x} in the fitted object.}
 
 \item{verbose}{logical; if \code{TRUE} print diagnostic information during
 fitting.}

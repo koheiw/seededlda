@@ -57,3 +57,15 @@ test_that("shortcut function works", {
 
 })
 
+test_that("include_data is working", {
+
+	lda <- textmodel_seqlda(dfmt, k = 5, max_iter = 100,
+							include_data = FALSE)
+	expect_identical(lda$ntoken, ntoken(dfmt))
+	expect_null(lda$data)
+	expect_output(
+		print(lda),
+		"5 topics; 402 documents; 9,391 features"
+	)
+})
+

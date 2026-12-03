@@ -106,9 +106,10 @@ test_that("seeded LDA is working", {
         names(lda),
         c("k", "max_iter", "last_iter", "auto_iter", "adjust_alpha",
           "alpha", "beta", "epsilon", "gamma", "phi", "theta",
-          "words", "data", "batch_size", "concatenator", "call", "version",
-          "dictionary", "valuetype", "case_insensitive", "seeds",
-          "residual", "weight")
+          "words", "data", "ntoken", "batch_size", "concatenator",
+          "dictionary", "valuetype",
+          "case_insensitive", "seeds", "residual", "weight",
+          "call", "version")
     )
     expect_equivalent(class(lda$words), "dgCMatrix")
     expect_equal(rownames(lda$words), colnames(lda$phi))
@@ -303,3 +304,18 @@ test_that("levels is working", {
 
 })
 
+test_that("include_data is working", {
+
+	dict <- dictionary(list(romance = c("love*", "couple*"),
+							sifi = c("alien*", "star", "space")))
+
+	lda <- textmodel_seededlda(dfmt, dict, residual = TRUE, max_iter = 100,
+							   include_data = FALSE)
+	expect_identical(lda$ntoken, ntoken(dfmt))
+	expect_null(lda$data)
+	expect_output(
+		print(lda),
+		"3 topics; 500 documents; 22,544 features"
+	)
+
+})

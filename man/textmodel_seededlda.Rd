@@ -19,6 +19,7 @@ textmodel_seededlda(
   gamma = 0,
   adjust_alpha = 0,
   batch_size = 1,
+  include_data = TRUE,
   ...,
   verbose = quanteda_options("verbose")
 )
@@ -61,6 +62,8 @@ will be \code{alpha * (1 - adjust_alpha)}.}
 \item{batch_size}{split the corpus into the smaller batches (specified in
 proportion) for distributed computing; it is disabled when a batch include
 all the documents \code{batch_size = 1.0}. See details.}
+
+\item{include_data}{if \code{TRUE}, save \code{x} in the fitted object.}
 
 \item{...}{passed to \link[quanteda:dfm_trim]{quanteda::dfm_trim} to restrict seed words based on
 their term or document frequency. This is useful when glob patterns in the

@@ -57,7 +57,7 @@ textmodel_seededlda <- function(
     valuetype = c("glob", "regex", "fixed"), case_insensitive = TRUE,
     residual = 0, weight = 0.01, max_iter = 2000, auto_iter = FALSE,
     alpha = 0.5, beta = 0.1, gamma = 0, adjust_alpha = 0.0, batch_size = 1.0,
-    ..., verbose = quanteda_options("verbose")
+    include_data = TRUE, ..., verbose = quanteda_options("verbose")
 ) {
     UseMethod("textmodel_seededlda")
 }
@@ -68,7 +68,7 @@ textmodel_seededlda.dfm <- function(
     valuetype = c("glob", "regex", "fixed"), case_insensitive = TRUE,
     residual = 0, weight = 0.01, max_iter = 2000, auto_iter = FALSE,
     alpha = 0.5, beta = 0.1, gamma = 0, adjust_alpha = 0.0, batch_size = 1.0,
-    ..., verbose = quanteda_options("verbose")
+    include_data = TRUE, ..., verbose = quanteda_options("verbose")
 ) {
 
     residual <- check_integer(residual, min_len = 1, max_len = 1, min = 0)
@@ -81,15 +81,18 @@ textmodel_seededlda.dfm <- function(
     k <- nrow(seeds)
     label <- rownames(seeds)
 
-    result <- lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
-    			  seeds, NULL, batch_size, verbose)
-    result$dictionary <- dictionary
-    result$valuetype <- valuetype
-    result$case_insensitive <- case_insensitive
-    result$seeds <- seeds # TODO: change to omega?
-    result$residual <- residual
-    result$weight <- weight
-    return(result)
+    temp <- lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
+    	        seeds, NULL, batch_size, include_data, verbose)
+
+    build_seededlda(
+		model = temp,
+		dictionary = dictionary,
+		valuetype = valuetype,
+		case_insensitive = case_insensitive,
+		seeds = seeds, # TODO: change to omega?
+		residual = residual,
+		weight = weight
+    )
 }
 
 #' Print method for a LDA model
@@ -102,8 +105,8 @@ print.textmodel_lda <- function(x, ...) {
     cat("\nCall:\n")
     print(x$call)
     cat("\n", prettyNum(x$k, big.mark = ","), " topics; ",
-        prettyNum(ndoc(x$data), big.mark = ","), " documents; ",
-        prettyNum(nfeat(x$data), big.mark = ","), " features.",
+    	prettyNum(nrow(x$theta), big.mark = ","), " documents; ",
+    	prettyNum(ncol(x$phi), big.mark = ","), " features.",
         "\n", sep = "")
 }
 
@@ -148,6 +151,8 @@ topics <- function(x, min_prob = 0, select = NULL) {
 #' @method topics textmodel_lda
 topics.textmodel_lda <- function(x, min_prob = 0, select = NULL) {
 
+	x <- upgrade_lda(x)
+
     min_prob <- check_double(min_prob, min = 0, max = 1)
     if (is.null(select)) {
         j <- rep(TRUE, ncol(x$theta))
@@ -168,7 +173,7 @@ topics.textmodel_lda <- function(x, min_prob = 0, select = NULL) {
     result <- factor(k, labels = colnames(theta),
                      levels = seq_len(ncol(theta)))
     names(result) <- rownames(theta)
-    result[rowSums(x$data) == 0 | l] <- NA
+    result[x$ntoken == 0 | l] <- NA
     return(result)
 }
 

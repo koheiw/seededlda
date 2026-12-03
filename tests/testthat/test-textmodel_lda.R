@@ -74,8 +74,8 @@ test_that("LDA is working", {
         names(lda),
         c("k", "max_iter", "last_iter", "auto_iter", "adjust_alpha",
           "alpha", "beta", "epsilon", "gamma",
-          "phi", "theta", "words", "data", "batch_size", "concatenator",
-          "call", "version")
+          "phi", "theta", "words", "data", "ntoken", "batch_size",
+          "concatenator", "call", "version")
     )
     expect_equal(lda$last_iter, 200)
     expect_equivalent(class(lda$words), "dgCMatrix")
@@ -143,6 +143,21 @@ test_that("adjust_alpha works", {
 	expect_error(
 		textmodel_lda(dfmt, max_iter = 200, adjust_alpha = c(0.5, 0.5)),
 		"The length of adjust_alpha must be 1"
+	)
+})
+
+test_that("include_data is working", {
+
+	lda <- textmodel_lda(dfmt, k = 5, max_iter = 100, include_data = FALSE)
+	expect_identical(lda$ntoken, ntoken(dfmt))
+	expect_null(lda$data)
+	expect_output(
+		print(lda),
+		"5 topics; 500 documents; 22,544 features"
+	)
+	expect_error(
+		perplexity(lda),
+		"x must include data to compute perplexity"
 	)
 })
 

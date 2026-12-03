@@ -1,6 +1,8 @@
 ## Changes in v1.5.0
 
+- Reduce the size of the fitted objects when `include_data = FALSE`.
 - Replace C++ for-loops with vectorized operations using Armadillo.
+- Make the structure of fitted objects more consistent.
 
 ## Changes in v1.4.4
 

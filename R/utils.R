@@ -93,6 +93,9 @@ perplexity.textmodel_lda <- function(x, newdata = NULL, ...) {
 			x <- textmodel_lda(newdata, model = x, ...)
 		})
 	}
+	if (is.null(x$data))
+		stop("x must include data to compute perplexity")
+
 	#exp(-sum(log(x$theta %*% x$phi[,featnames(x$data)]) * x$data) / sum(x$data))
 	mat <- as(x$data, "TsparseMatrix")
 	exp(-sum(log(colSums(x$phi[,mat@j + 1] * t(x$theta)[,mat@i + 1])) * mat@x) / sum(mat@x))
@@ -160,4 +163,10 @@ get_threads <- function() {
 info_tbb <- function() {
 	list("enabled" = cpp_tbb_enabled(),
 		 "max_threads" = cpp_get_max_thread())
+}
+
+upgrade_lda <- function(x) {
+	if (is.null(x$ntoken)) # before v1.5.0
+		x$ntoken <- ntoken(x$data)
+	return(x)
 }
