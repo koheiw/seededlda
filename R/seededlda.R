@@ -81,15 +81,18 @@ textmodel_seededlda.dfm <- function(
     k <- nrow(seeds)
     label <- rownames(seeds)
 
-    result <- lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
-    			  seeds, NULL, batch_size, include_data, verbose)
-    result$dictionary <- dictionary
-    result$valuetype <- valuetype
-    result$case_insensitive <- case_insensitive
-    result$seeds <- seeds # TODO: change to omega?
-    result$residual <- residual
-    result$weight <- weight
-    return(result)
+    temp <- lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
+    	        seeds, NULL, batch_size, include_data, verbose)
+
+    build_seededlda(
+		model = temp,
+		dictionary = dictionary,
+		valuetype = valuetype,
+		case_insensitive = case_insensitive,
+		seeds = seeds, # TODO: change to omega?
+		residual = residual,
+		weight = weight
+    )
 }
 
 #' Print method for a LDA model

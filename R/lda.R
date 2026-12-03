@@ -181,23 +181,24 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     random <- sample.int(.Machine$integer.max, 1) # seed for random number generation
     batch <- ceiling(ndoc(x) * batch_size)
 
-    result <- cpp_lda(x, k, max_iter, min_delta, alpha, beta, gamma,
-                      as(seeds, "dgCMatrix"), as(words, "dgCMatrix"),
-                      first, adjust_alpha, random, batch, verbose, get_threads())
+    temp <- cpp_lda(x, k, max_iter, min_delta, alpha, beta, gamma,
+                    as(seeds, "dgCMatrix"), as(words, "dgCMatrix"),
+                    first, adjust_alpha, random, batch, verbose, get_threads())
 
-    dimnames(result$words) <- list(colnames(x), label)
-    dimnames(result$phi) <- list(label, colnames(x))
-    dimnames(result$theta) <- list(rownames(x), label)
-    result$ntoken <- ntoken(x)
+    dimnames(temp$words) <- list(colnames(x), label)
+    dimnames(temp$phi) <- list(label, colnames(x))
+    dimnames(temp$theta) <- list(rownames(x), label)
     if (include_data) {
-    	result$data <- x
+    	temp$data <- x
     } else {
-    	result$data <- NULL
+    	temp$data <- NULL
     }
-    result$batch_size <- batch_size
-    result$concatenator <- meta(x, field = "concatenator", type = "object")
-    result$call <- try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)
-    result$version <- utils::packageVersion("seededlda")
-    class(result) <- c("textmodel_lda", "textmodel", "list")
-    return(result)
+
+    build_lda(
+		model = temp,
+		batch_size = batch_size,
+		concatenator = meta(x, field = "concatenator", type = "object"),
+		ntoken = ntoken(x),
+		call = try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)
+    )
 }
