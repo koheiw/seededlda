@@ -25,6 +25,7 @@
 #'   parameters from an existing model. See details.
 #' @param update_model if `TRUE`, update the terms of `model` to recognize unseen
 #'   words.
+#' @param include_data if `TRUE`, save `x` in the fitted object.
 #' @details If `auto_iter = TRUE`, the iteration stops even before `max_iter`
 #'   when `delta <= 0`. `delta` is computed to measure the changes in the number
 #'   of words whose topics are updated by the Gibbs sampler in every 100
@@ -63,6 +64,7 @@
 #'   \item{phi}{the posterior distribution of words over topics.}
 #'   \item{theta}{the posterior distribution of topics over documents.}
 #'   \item{words}{the raw frequency count of words assigned to topics.}
+#'   \item{ntoken}{the number of tokens in each document.}
 #'   \item{data}{the original input of `x`.}
 #'   \item{concatenator}{the concatenator in `x`.}
 #'   \item{call}{the command used to execute the function.}
@@ -91,7 +93,7 @@
 textmodel_lda <- function(
     x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, gamma = 0,
     adjust_alpha = 0.0, model = NULL, update_model = FALSE, batch_size = 1.0,
-	verbose = quanteda_options("verbose")
+    include_data = TRUE, verbose = quanteda_options("verbose")
 ) {
     UseMethod("textmodel_lda")
 }
@@ -100,7 +102,7 @@ textmodel_lda <- function(
 textmodel_lda.dfm <- function(
     x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, gamma = 0,
     adjust_alpha = 0.0, model = NULL, update_model = FALSE, batch_size = 1.0,
-    verbose = quanteda_options("verbose")
+    include_data = TRUE, verbose = quanteda_options("verbose")
 ) {
 
     if (!is.null(model)) {
@@ -130,7 +132,7 @@ textmodel_lda.dfm <- function(
         words <- NULL
     }
     lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
-    	NULL, words, batch_size, verbose)
+    	NULL, words, batch_size, include_data, verbose)
 }
 
 is.textmodel_lda <- function(x) {
@@ -142,7 +144,7 @@ is.textmodel_lda <- function(x) {
 #' @import quanteda
 #' @useDynLib seededlda, .registration = TRUE
 lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
-                seeds, words, batch_size, verbose) {
+                seeds, words, batch_size, include_data, verbose) {
 
     k <- check_integer(k, min = 1, max = 1000)
     max_iter <- check_integer(max_iter, min = 100)
@@ -150,6 +152,7 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     gamma <- check_double(gamma, min = 0, max = 1)
     adjust_alpha <- check_double(adjust_alpha, min = 0, max = 1)
     batch_size <- check_double(batch_size, min = 0, max = 1)
+    include_data <- check_logical(include_data, strict = TRUE)
     verbose <- check_logical(verbose, strict = TRUE)
 
     if (is.null(seeds))
@@ -185,7 +188,9 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     dimnames(result$words) <- list(colnames(x), label)
     dimnames(result$phi) <- list(label, colnames(x))
     dimnames(result$theta) <- list(rownames(x), label)
-    result$data <- x
+    result$ntoken <- ntoken(x)
+    if (include_data)
+    	result$data <- x
     result$batch_size <- batch_size
     result$concatenator <- meta(x, field = "concatenator", type = "object")
     result$call <- try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)

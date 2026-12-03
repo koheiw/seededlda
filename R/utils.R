@@ -161,3 +161,9 @@ info_tbb <- function() {
 	list("enabled" = cpp_tbb_enabled(),
 		 "max_threads" = cpp_get_max_thread())
 }
+
+upgrade_lda <- function(x) {
+	if (is.null(x$ntoken)) # pre v1.5.0
+		x$ntoken <- ntoken(x$data)
+	return(x)
+}
