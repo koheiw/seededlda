@@ -13,7 +13,7 @@ Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
 // cpp_lda
-List cpp_lda(const SEXP x, int k, int max_iter, double min_delta, std::vector<double> alpha, std::vector<double> beta, double gamma, arma::sp_mat& seeds, arma::sp_mat& words, std::vector<bool>& first, double adjust, int random, int batch, bool verbose, int threads);
+List cpp_lda(const SEXP x, int k, int max_iter, double min_delta, std::vector<double> alpha, std::vector<double> beta, double gamma, const arma::sp_mat& seeds, const arma::sp_mat& words, std::vector<bool>& first, double adjust, int random, int batch, bool verbose, int threads);
 RcppExport SEXP _seededlda_cpp_lda(SEXP xSEXP, SEXP kSEXP, SEXP max_iterSEXP, SEXP min_deltaSEXP, SEXP alphaSEXP, SEXP betaSEXP, SEXP gammaSEXP, SEXP seedsSEXP, SEXP wordsSEXP, SEXP firstSEXP, SEXP adjustSEXP, SEXP randomSEXP, SEXP batchSEXP, SEXP verboseSEXP, SEXP threadsSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;

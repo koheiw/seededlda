@@ -102,8 +102,8 @@ print.textmodel_lda <- function(x, ...) {
     cat("\nCall:\n")
     print(x$call)
     cat("\n", prettyNum(x$k, big.mark = ","), " topics; ",
-        prettyNum(ndoc(x$data), big.mark = ","), " documents; ",
-        prettyNum(nfeat(x$data), big.mark = ","), " features.",
+        prettyNum(nrow(x$theta), big.mark = ","), " documents; ",
+        prettyNum(ncol(x$phi), big.mark = ","), " features.",
         "\n", sep = "")
 }
 
@@ -168,7 +168,7 @@ topics.textmodel_lda <- function(x, min_prob = 0, select = NULL) {
     result <- factor(k, labels = colnames(theta),
                      levels = seq_len(ncol(theta)))
     names(result) <- rownames(theta)
-    result[rowSums(x$data) == 0 | l] <- NA # TODO: flat empty documents without data
+    result[x$ntoken == 0 | l] <- NA
     return(result)
 }
 

@@ -16,6 +16,7 @@ textmodel_lda(
   model = NULL,
   update_model = FALSE,
   batch_size = 1,
+  include_data = TRUE,
   verbose = quanteda_options("verbose")
 )
 }
