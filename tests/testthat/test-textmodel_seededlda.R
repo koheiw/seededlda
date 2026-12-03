@@ -106,9 +106,10 @@ test_that("seeded LDA is working", {
         names(lda),
         c("k", "max_iter", "last_iter", "auto_iter", "adjust_alpha",
           "alpha", "beta", "epsilon", "gamma", "phi", "theta",
-          "words", "ntoken", "data", "batch_size", "concatenator", "call", "version",
-          "dictionary", "valuetype", "case_insensitive", "seeds",
-          "residual", "weight")
+          "words", "data", "ntoken", "batch_size", "concatenator",
+          "dictionary", "valuetype",
+          "case_insensitive", "seeds", "residual", "weight",
+          "call", "version")
     )
     expect_equivalent(class(lda$words), "dgCMatrix")
     expect_equal(rownames(lda$words), colnames(lda$phi))
