@@ -189,8 +189,11 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     dimnames(result$phi) <- list(label, colnames(x))
     dimnames(result$theta) <- list(rownames(x), label)
     result$ntoken <- ntoken(x)
-    if (include_data)
+    if (include_data) {
     	result$data <- x
+    } else {
+    	result$data <- NULL
+    }
     result$batch_size <- batch_size
     result$concatenator <- meta(x, field = "concatenator", type = "object")
     result$call <- try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)
