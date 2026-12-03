@@ -91,7 +91,7 @@
 textmodel_lda <- function(
     x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, gamma = 0,
     adjust_alpha = 0.0, model = NULL, update_model = FALSE, batch_size = 1.0,
-	verbose = quanteda_options("verbose")
+    include_data = TRUE, verbose = quanteda_options("verbose")
 ) {
     UseMethod("textmodel_lda")
 }
@@ -100,7 +100,7 @@ textmodel_lda <- function(
 textmodel_lda.dfm <- function(
     x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, gamma = 0,
     adjust_alpha = 0.0, model = NULL, update_model = FALSE, batch_size = 1.0,
-    verbose = quanteda_options("verbose")
+    include_data = TRUE, verbose = quanteda_options("verbose")
 ) {
 
     if (!is.null(model)) {
@@ -130,19 +130,19 @@ textmodel_lda.dfm <- function(
         words <- NULL
     }
     lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
-    	NULL, words, batch_size, verbose)
+    	NULL, words, batch_size, include_data, verbose)
 }
 
 #' @export
 textmodel_lda.tokens_xptr <- function(
 		x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, gamma = 0,
 		adjust_alpha = 0.0, model = NULL, update_model = FALSE, batch_size = 1.0,
-		verbose = quanteda_options("verbose")
+		include_data = TRUE, verbose = quanteda_options("verbose")
 ) {
 	label <- paste0("topic", seq_len(k))
 	words <- NULL
 	lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
-		NULL, words, batch_size, verbose)
+		NULL, words, batch_size, include_data, verbose)
 }
 
 is.textmodel_lda <- function(x) {
@@ -154,7 +154,7 @@ is.textmodel_lda <- function(x) {
 #' @import quanteda
 #' @useDynLib seededlda, .registration = TRUE
 lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
-                seeds, words, batch_size, verbose) {
+                seeds, words, batch_size, include_data, verbose) {
 
     k <- check_integer(k, min = 1, max = 1000)
     max_iter <- check_integer(max_iter, min = 100)
@@ -162,6 +162,7 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     gamma <- check_double(gamma, min = 0, max = 1)
     adjust_alpha <- check_double(adjust_alpha, min = 0, max = 1)
     batch_size <- check_double(batch_size, min = 0, max = 1)
+    include_data <- check_logical(include_data, strict = TRUE)
     verbose <- check_logical(verbose, strict = TRUE)
 
     if (is.dfm(x)) {
@@ -204,7 +205,14 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     dimnames(result$words) <- list(feat, label)
     dimnames(result$phi) <- list(label, feat)
     dimnames(result$theta) <- list(docnames(x), label)
-    result$data <- x
+    if (include_data) {
+    	if (is.dfm(x)) {
+    		result$data <- x
+    	} else if (is.tokens_xptr(x)) {
+    		result$data <- as.tokens(x)
+    	}
+    }
+    result$ntoken <- ntoken(x)
     result$batch_size <- batch_size
     result$concatenator <- meta(x, field = "concatenator", type = "object")
     result$call <- try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)
