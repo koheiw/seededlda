@@ -303,3 +303,15 @@ test_that("levels is working", {
 
 })
 
+test_that("include_data is working", {
+
+	lda <- textmodel_seededlda(dfmt, dict, residual = TRUE, max_iter = 100,
+							   include_data = FALSE)
+	expect_identical(lda$ntoken, ntoken(dfmt))
+	expect_null(lda$data)
+	expect_output(
+		print(lda),
+		"3 topics; 500 documents; 22,544 features"
+	)
+
+})

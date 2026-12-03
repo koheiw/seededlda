@@ -146,6 +146,21 @@ test_that("adjust_alpha works", {
 	)
 })
 
+test_that("include_data is working", {
+
+	lda <- textmodel_lda(dfmt, k = 5, max_iter = 100, include_data = FALSE)
+	expect_identical(lda$ntoken, ntoken(dfmt))
+	expect_null(lda$data)
+	expect_output(
+		print(lda),
+		"5 topics; 500 documents; 22,544 features"
+	)
+	expect_error(
+		perplexity(lda),
+		"x must include data to compute perplexity"
+	)
+})
+
 test_that("verbose works", {
 
     expect_output(
