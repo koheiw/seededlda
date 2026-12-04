@@ -134,6 +134,26 @@ test_that("tfm works with dfm with x in docvars (#87)", {
 
 })
 
+test_that("tfm does not show messages", {
+
+	skip_if_not_installed("quanteda", "4.6.0")
+
+	dict <- dictionary(list("A" = "a", "B" = "b"))
+	dat <- data.frame(text = c("a b c", "A B C"),
+					  x = c(1, 2))
+	corp <- corpus(dat)
+	toks <- tokens(corp)
+	dfmt <- dfm(toks)
+
+	quanteda_options(verbose = TRUE)
+
+	expect_silent(
+		seededlda:::tfm(dfmt, dict, residual = 1)
+	)
+
+	quanteda_options(verbose = FALSE) # reset
+})
+
 
 test_that("levels is working", {
 

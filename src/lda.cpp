@@ -29,17 +29,6 @@ List cpp_lda(const SEXP x, int k, int max_iter, double min_delta,
     lda.set_seed(seeds);
     if (lda.initialize() == 0) {
     	lda.estimate();
-        // if (seeded) {
-        //     if ((int)seeds.n_rows != lda.K || (int)seeds.n_cols != lda.V)
-        //         throw std::invalid_argument("Invalid seed matrix");
-        //     arma::mat nw_ss(seeds);
-        //     arma::colvec nwsum_ss(arma::sum(nw_ss, 1));
-        //     lda.nw += nw_ss; // set pseudo count
-        //     lda.estimate(); // TODO: add LDA::set_seed
-        //     lda.nwsum += nwsum_ss;
-        // } else {
-        //     lda.estimate();
-        // }
     }
 
     return List::create(Rcpp::Named("k") = lda.K,

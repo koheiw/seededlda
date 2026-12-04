@@ -325,3 +325,21 @@ test_that("include_data is working", {
 	)
 
 })
+
+test_that("verbose works", {
+
+	dict <- dictionary(list(romance = c("love*", "couple*"),
+							sifi = c("alien*", "star", "space")))
+
+	expect_output(
+		textmodel_seededlda(dfmt, dict, verbose = TRUE, max_iter = 200),
+		paste("Fitting LDA with 2 topics\n",
+			  " [.]{3}loading seed words\n",
+			  " [.]{3}initializing\n",
+			  " [.]{3}Gibbs sampling in 200 iterations\n",
+			  " [.]{6}iteration 100 elapsed time: .*\n",
+			  " [.]{6}iteration 200 elapsed time: .*\n",
+			  " [.]{3}computing theta and phi\n",
+			  " [.]{3}complete", sep = "")
+	)
+})
