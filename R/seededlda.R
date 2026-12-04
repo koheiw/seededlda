@@ -185,8 +185,7 @@ tfm <- function(x, dictionary, levels = 1,
                 case_insensitive = TRUE,
                 weight = 0.01, residual = 1,
                 old = FALSE,
-                ...,
-                verbose = quanteda_options("verbose")) {
+                ...) {
 
     valuetype <- match.arg(valuetype)
     residual <- as.integer(residual)
@@ -209,14 +208,14 @@ tfm <- function(x, dictionary, levels = 1,
     }
 
     x <- dfm_trim(x, ..., verbose = FALSE)
-    x <- dfm_group(x, rep("text", ndoc(x)))
+    x <- dfm_group(x, rep("text", ndoc(x)), verbose = FALSE)
     y <- Matrix(nrow = 0, ncol = length(feat), sparse = TRUE)
     for (i in seq_along(dict)) {
         temp <- dfm_select(x, pattern = dict[i], padding = TRUE, verbose = FALSE)
         if (utils::packageVersion("quanteda") >= "4.2.0") {
         	temp <- dfm_match(temp, features = feat, verbose = FALSE)
         } else {
-        	temp <- dfm_match(temp, features = feat)
+        	temp <- dfm_match(temp, features = feat, verbose = FALSE)
         }
         y <- rbind(y, as(temp, "dgCMatrix"))
     }
