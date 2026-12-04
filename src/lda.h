@@ -290,7 +290,7 @@ int LDA::initialize() {
 void LDA::estimate() {
 
 	if (seeded)
-		nw += nw_sw;
+		nw += nw_sw; // add pseudo count
 
     if (verbose && thread > 1 && batch != M) {
         Rprintf(" ...using up to %d threads for distributed computing\n", thread);
