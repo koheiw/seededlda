@@ -159,6 +159,10 @@ test_that("include_data is working", {
 		perplexity(lda),
 		"x must include data to compute perplexity"
 	)
+	expect_error(
+		textmodel_lda(dfmt, k = 5, max_iter = 100, include_data = 100),
+		"The type of include_data must be logical"
+	)
 })
 
 test_that("verbose works", {
