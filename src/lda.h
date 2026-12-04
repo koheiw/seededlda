@@ -111,7 +111,8 @@ class LDA {
 
     // set default values for variables
     void set_default_values(int k);
-    void set_data(const arma::sp_mat &mt, const std::vector<bool> &first);
+    void set_data(const arma::sp_mat &dfm, const std::vector<bool> &first);
+    void set_data(const Texts &tokens, const std::vector<bool> &first);
     void set_fitted(const arma::sp_mat &mt);
     void set_seed(const arma::sp_mat &mt);
 
@@ -185,24 +186,26 @@ void LDA::set_default_values(int k) {
 
 }
 
-void LDA::set_data(const arma::sp_mat &mt, const std::vector<bool> &first) {
+void LDA::set_data(const arma::sp_mat &dfm, const std::vector<bool> &first) {
 
-	arma::sp_mat data = mt.t();
-    M = data.n_cols;
-    V = data.n_rows;
-    N = arma::accu(data);
+	arma::sp_mat tmp = dfm.t();
+	fd = first;
+
+    M = tmp.n_cols;
+    V = tmp.n_rows;
+    N = arma::accu(tmp);
 
 	if ((int)first.size() != M)
 		throw std::invalid_argument("Invalid first");
 
-    ndsum = arma::sum(data, 0);
+    ndsum = arma::sum(tmp, 0);
     fd = first;
 
     texts = Texts(M);
     for (int m = 0; m < M; m++) {
     	texts[m] = Text(ndsum(m));
-    	arma::sp_mat::const_col_iterator it = data.begin_col(m);
-    	arma::sp_mat::const_col_iterator it_end = data.end_col(m);
+    	arma::sp_mat::const_col_iterator it = tmp.begin_col(m);
+    	arma::sp_mat::const_col_iterator it_end = tmp.end_col(m);
     	int i = 0;
     	for(; it != it_end; ++it) {
     		int w = it.row();
@@ -213,8 +216,30 @@ void LDA::set_data(const arma::sp_mat &mt, const std::vector<bool> &first) {
     		}
     	}
     }
+    printf("M = %d, V = %d\n", M, V);
+    //Rcout << ndsum << "\n";
+}
 
-    //printf("M = %d, V = %d\n", M, V);
+void LDA::set_data(const Texts &tokens, const std::vector<bool> &first) {
+
+	texts = tokens;
+	fd = first;
+
+	M = texts.size();
+	V = 0;
+	N = 0;
+
+	ndsum = arma::rowvec(M, arma::fill::zeros);
+	for (int m = 0; m < M; m++) {
+		for (auto& t : texts[m]) {
+			//if (!padded) t--;
+			if ((int)t >= V) V = t + 1;
+			N++;
+			ndsum[m]++;
+		}
+	}
+	printf("M = %d, V = %d\n", M, V);
+	//Rcout << ndsum << "\n";
 }
 
 void LDA::set_fitted(const arma::sp_mat &words) {
@@ -269,6 +294,7 @@ int LDA::initialize() {
         for (std::size_t i = 0; i < texts[m].size(); i++) {
             unsigned int topic = random_topic(generator);
             int w = texts[m][i];
+            //printf("topic = %d, m = %d, w = %d\n", topic, m, w);
             z[m][i] = topic;
             // number of words in document m assigned to topic j
             nd(topic, m) += 1;
@@ -278,8 +304,8 @@ int LDA::initialize() {
             nwsum(topic) += 1;
         }
     }
+    //printf("topic = %d, m = %d, w = %d\n", topic, m, w);
     //dev::stop_timer("Set z", timer);
-
     // compute epsilon by the size of topics
 	if (adjust > 0) {
 	    epsilon = (alpha / nwsum) * adjust;
