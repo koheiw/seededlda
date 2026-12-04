@@ -355,18 +355,20 @@ void LDA::estimate() {
 
         change = 0;
 #if QUANTEDA_USE_TBB
+        tbb::enumerable_thread_specific<std::default_random_engine> gen(generator);
         tbb::task_arena arena(thread);
         arena.execute([&]{
             tbb::parallel_for(tbb::blocked_range<int>(0, M, batch), [&](tbb::blocked_range<int> r) {
-
+            	auto &generator__ = gen.local();
                 int begin = r.begin();
                 int end = r.end();
 #else
+                auto &generator__ = generator;
                 int begin = 0;
                 int end = M;
 #endif
                 // local generator
-                std::default_random_engine generator__ = generator;
+                //std::default_random_engine generator__ = generator;
 
                 // partitions must match first documents when gamma > 0
                 if (gamma > 0) {
