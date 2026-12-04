@@ -2,7 +2,9 @@
 
 - Reduce the size of the fitted objects when `include_data = FALSE`.
 - Replace C++ for-loops with vectorized operations using Armadillo.
-- Make the structure of fitted objects more consistent.
+- Make the structure `textmodel_lda` objects more consistent.
+- Reduce the execution time of distributed LDA significantly by creating local copies of 
+  the random number generator.
 
 ## Changes in v1.4.4
 

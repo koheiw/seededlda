@@ -17,7 +17,7 @@ test_that("LDA is working", {
     skip_on_cran()
 
     set.seed(1234)
-    lda <- textmodel_lda(dfmt, k = 5, max_iter = 200)
+    lda <- textmodel_lda(dfmt, k = 5, max_iter = 500)
     # saveRDS(lda, "tests/data/lda.RDS")
     #lda_v081 <- readRDS("../data/lda_v081.RDS")
     #expect_equal(lda$phi, lda_v081$phi)
@@ -66,7 +66,7 @@ test_that("LDA is working", {
     expect_output(
         print(lda),
         paste0("\nCall:\n",
-               "textmodel_lda(x = dfmt, k = 5, max_iter = 200)\n\n",
+               "textmodel_lda(x = dfmt, k = 5, max_iter = 500)\n\n",
                "5 topics; 500 documents; 22,544 features."),
         fixed = TRUE
     )
@@ -77,7 +77,7 @@ test_that("LDA is working", {
           "phi", "theta", "words", "data", "ntoken", "batch_size",
           "concatenator", "call", "version")
     )
-    expect_equal(lda$last_iter, 200)
+    expect_equal(lda$last_iter, 500)
     expect_equivalent(class(lda$words), "dgCMatrix")
     expect_equal(rownames(lda$words), colnames(lda$phi))
     expect_equal(colnames(lda$words), rownames(lda$phi))

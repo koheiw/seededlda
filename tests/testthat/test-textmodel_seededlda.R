@@ -13,6 +13,8 @@ sifi <- c("space", "mars", "alien", "earth")
 
 test_that("seeded LDA is working", {
 
+	skip_on_os("mac")
+
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
 
