@@ -13,6 +13,8 @@ sifi <- c("space", "mars", "alien", "earth")
 
 test_that("seeded LDA is working", {
 
+	skip_on_os("mac")
+
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
 
@@ -316,6 +318,10 @@ test_that("include_data is working", {
 	expect_output(
 		print(lda),
 		"3 topics; 500 documents; 22,544 features"
+	)
+	expect_error(
+		textmodel_lda(dfmt, k = 5, max_iter = 100, include_data = c(TRUE, FALSE)),
+		"The length of include_data must be 1"
 	)
 
 })

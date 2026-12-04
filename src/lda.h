@@ -99,8 +99,8 @@ class LDA {
 
     // random number generators
     std::default_random_engine generator;
-    std::uniform_real_distribution<double> random_prob;
     std::uniform_int_distribution<int> random_topic;
+    std::uniform_real_distribution<double> random_prob;
 
     // --------------------------------------
 
@@ -121,7 +121,8 @@ class LDA {
     // estimate LDA model using Gibbs sampling
     void estimate();
     int sample(int m, int n, int w, const arma::colvec &prob,
-               arma::mat &nw__, arma::colvec &nwsum__);
+               arma::mat &nw__, arma::colvec &nwsum__,
+               std::default_random_engine &generator__);
     void compute_theta();
     void compute_phi();
 
@@ -167,11 +168,8 @@ void LDA::set_default_values(int k) {
     M = 0;
     V = 0;
     N = 0;
-    //alpha = std::vector<double>(K, 0.5);
-    //beta = std::vector<double>(K, 0.1);
     alpha = arma::colvec(K, arma::fill::value(0.5));
     beta = arma::colvec(K, arma::fill::value(0.1));
-    //epsilon = std::vector<double>(K, 0.0);
     epsilon = arma::colvec(K, arma::fill::zeros);
     adjust = 0;
     max_iter = 2000;
@@ -260,47 +258,14 @@ int LDA::initialize() {
     nd = arma::mat(K, M, arma::fill::zeros);
     nwsum = arma::colvec(K, arma::fill::zeros);
 
-	//ndsum = arma::sum(data, 0);
-
-//     ndsum = arma::rowvec(M);
-// 	for (int m = 0; m < M; m++) {
-// 		ndsum[m] = texts[m].size();
-// 	}
-
-	// Kalpha = 0;
-	// for (auto& a : alpha)
-	// 	Kalpha += a;
 	Kalpha = arma::accu(alpha);
-	// Vbeta = 0;
-	// for (auto& b : beta)
-	// 	Vbeta += V * b / K;
-	Vbeta = arma::accu(V * beta / K); // NOTE: remove K ?
+	Vbeta = arma::accu(V * beta / K);
 
-    // initialize z and texts
-    //z = Texts(M);
-    // texts = Texts(M);
-    // for (int m = 0; m < M; m++) {
-    //     z[m] = Text(ndsum(m));
-    //     texts[m] = Text(ndsum(m));
-    //     arma::sp_mat::const_col_iterator it = data.begin_col(m);
-    //     arma::sp_mat::const_col_iterator it_end = data.end_col(m);
-    //     int i = 0;
-    //     for(; it != it_end; ++it) {
-    //         int w = it.row();
-    //         int F = *it;
-    //         for (int f = 0; f < F; f++) {
-    //             texts[m][i] = w;
-    //             i++;
-    //         }
-    //     }
-    // }
     //dev::Timer timer;
     //dev::start_timer("Set z", timer);
     z = Texts(M);
     for (int m = 0; m < M; ++m) {
-        //if (texts[m].empty()) continue;
     	z[m] = Text((int)ndsum(m));
-    	//z[m] = Text(ndsum(m));
         for (std::size_t i = 0; i < texts[m].size(); i++) {
             unsigned int topic = random_topic(generator);
             int w = texts[m][i];
@@ -317,9 +282,6 @@ int LDA::initialize() {
 
     // compute epsilon by the size of topics
 	if (adjust > 0) {
-	    //for (int k = 0; k < K; k++) {
-	    	//epsilon[k] = (alpha[k] / nwsum(k)) * adjust;
-	    //}
 	    epsilon = (alpha / nwsum) * adjust;
 	}
     return 0;
@@ -354,15 +316,20 @@ void LDA::estimate() {
 
         change = 0;
 #if QUANTEDA_USE_TBB
+        tbb::enumerable_thread_specific<std::default_random_engine> gen(generator);
         tbb::task_arena arena(thread);
         arena.execute([&]{
             tbb::parallel_for(tbb::blocked_range<int>(0, M, batch), [&](tbb::blocked_range<int> r) {
+            	auto &generator__ = gen.local();
                 int begin = r.begin();
                 int end = r.end();
 #else
+                //auto &generator__ = generator; // disagree with TBB code
+                std::default_random_engine generator__(generator);
                 int begin = 0;
                 int end = M;
 #endif
+
                 // partitions must match first documents when gamma > 0
                 if (gamma > 0) {
                     while (begin != 0 && !fd[begin]) begin--;
@@ -375,24 +342,18 @@ void LDA::estimate() {
                 arma::colvec prob(K);//(K, arma::fill::value(1.0 / K));
                 int change__ = 0;
                 for (int i = 0; i < iter_inc; i++) {
-                    //for (int m = r.begin(); m < r.end(); ++m) {
                     for (int m = begin; m < end; ++m) {
                         // topic of the previous document
-
-                        //for (int k = 0; k < K; k++) {
-                            if (gamma == 0 || fd[m] || m == 0) {
-                            	prob.fill(1.0 / K);
-                            } else {
-                                // prob[k] = pow((nd(k, m - 1) + alpha[k]) /
-                                // 	         (ndsum(m - 1) + K * alpha[k]), gamma);
-                                prob = pow((nd.col(m - 1) + alpha) / (ndsum(m - 1) + K * alpha), gamma);
-                            }
-                        //}
-                        //Rcout << prob << "\n";
+                        if (gamma == 0 || fd[m] || m == 0) {
+                        	prob.fill(1.0 / K);
+                        } else {
+                            prob = pow((nd.col(m - 1) + alpha) / (ndsum(m - 1) + K * alpha), gamma);
+                        }
                         if (texts[m].empty()) continue;
                         for (std::size_t n = 0; n < texts[m].size(); n++) {
                             int w = texts[m][n];
-                            unsigned int topic = sample(m, n, w, prob, nw__, nwsum__);
+                            unsigned int topic = sample(m, n, w, prob, nw__, nwsum__,
+                                                        generator__);
                             if (z[m][n] != topic) {
                                 change__++;
                                 z[m][n] = topic;
@@ -406,9 +367,6 @@ void LDA::estimate() {
                 nwsum += nwsum__;
                 // adjust alpha by the changes in sizes
                 if (adjust > 0) {
-	                //for (int k = 0; k < K; k++) {
-	                //	alpha[k] = std::max(0.0, alpha[k] + (epsilon[k] * nwsum__(k)));
-                	//}
                 	alpha = arma::clamp(alpha + (epsilon % nwsum__), 0, arma::datum::inf);
                 }
                 mutex_sync.unlock();
@@ -447,31 +405,14 @@ void LDA::estimate() {
 
 int LDA::sample(int m, int n, int w,
                 const arma::colvec &prob,
-                arma::mat &nw__, arma::colvec &nwsum__) {
+                arma::mat &nw__, arma::colvec &nwsum__,
+                std::default_random_engine &generator__) {
 
     // remove z_i from the count variables
     int topic = z[m][n];
-    //Rcout << "topic:" << topic << "\n";
     nw__(topic, w) -= 1;
     nwsum__(topic) -= 1;
     nd(topic, m) -= 1;
-    //std::vector<double> p(K, 0);
-
-    // do multinomial sampling via cumulative method
-    // arma::colvec p0(K, arma::fill::zeros);
-    // for (int k = 0; k < K; k++) {
-    // 	if (fitted) {
-    // 		p0[k] = ((nw(k, w) + nw__(k, w) + nw_ft(k, w) + beta[k]) /
-    // 			    (nwsum(k) + nwsum__(k) + nwsum_ft(k) + Vbeta)) *
-    // 			   ((nd(k, m) + alpha[k]) /
-    // 			    (ndsum(m) + Kalpha)) * prob[k];
-    // 	} else {
-    // 		p0[k] = ((nw(k, w) + nw__(k, w) + beta[k]) /
-    // 			    (nwsum(k) + nwsum__(k) + Vbeta)) *
-    // 			   ((nd(k, m) + alpha[k]) /
-    // 				(ndsum(m) + Kalpha)) * prob[k];
-    // 	}
-    // }
 
     arma::colvec p(K, arma::fill::zeros);
     if (fitted) {
@@ -484,20 +425,11 @@ int LDA::sample(int m, int n, int w,
 	        ((nd.col(m) + alpha) / (ndsum(m) + Kalpha)) % prob;
     }
 
-
-    // for (int k = 1; k < K; k++) {
-    //     p0[k] += p0[k - 1];
-    // }
-    //Rcout << "p0\n";
-    //Rcout << p0 << "\n";
-
     // cumulate multinomial parameters
     p = arma::cumsum(p);
-    //Rcout << "p\n";
-    //Rcout << p << "\n";
 
     // scaled sample because of unnormalized p[]
-    double u = random_prob(generator) * p[K - 1];
+    double u = random_prob(generator__) * p[K - 1];
 
     // inverse-CDF sampling
     for (int k = 0; k < K; k++) {
@@ -522,8 +454,7 @@ void LDA::compute_theta() {
 		for (auto& a : alpha)
 			Kalpha += a;
 	}
-	// Rcout << arma::sum(nd, 0) << "\n";
-	// Rcout << ndsum << "\n";
+
     for (int m = 0; m < M; m++) {
         for (int k = 0; k < K; k++) {
             theta(m, k) = (nd(k, m) + alpha[k]) / (ndsum(m) + Kalpha);
@@ -532,10 +463,6 @@ void LDA::compute_theta() {
 }
 
 void LDA::compute_phi() {
-
-	// Vbeta = 0;
-	// for (auto& b : beta)
-	//	Vbeta += V * b / K;
 
     for (int k = 0; k < K; k++) {
         for (int w = 0; w < V; w++) {
