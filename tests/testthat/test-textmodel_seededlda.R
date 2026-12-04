@@ -317,5 +317,9 @@ test_that("include_data is working", {
 		print(lda),
 		"3 topics; 500 documents; 22,544 features"
 	)
+	expect_error(
+		textmodel_lda(dfmt, k = 5, max_iter = 100, include_data = c(TRUE, FALSE)),
+		"The length of include_data must be 1"
+	)
 
 })
