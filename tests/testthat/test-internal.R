@@ -134,7 +134,9 @@ test_that("tfm works with dfm with x in docvars (#87)", {
 
 })
 
-test_that("tfm does not show message", {
+test_that("tfm does not show messages", {
+
+	skip_if_not_installed("quanteda", "4.6.0")
 
 	dict <- dictionary(list("A" = "a", "B" = "b"))
 	dat <- data.frame(text = c("a b c", "A B C"),
