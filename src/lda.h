@@ -324,12 +324,11 @@ void LDA::estimate() {
                 int begin = r.begin();
                 int end = r.end();
 #else
-                auto &generator__ = generator;
+                //auto &generator__ = generator; // disagree with TBB code
+                std::default_random_engine generator__(generator);
                 int begin = 0;
                 int end = M;
 #endif
-                // local generator
-                //std::default_random_engine generator__ = generator;
 
                 // partitions must match first documents when gamma > 0
                 if (gamma > 0) {
