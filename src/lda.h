@@ -235,7 +235,7 @@ void LDA::set_seed(const arma::sp_mat &seeds) {
 		if ((int)seeds.n_rows != K || (int)seeds.n_cols != V)
 			throw std::invalid_argument("Invalid seed matrix");
 		if (verbose)
-			Rprintf(" ...setting seed words\n");
+			Rprintf(" ...loading seed words\n");
 		nw_sw = arma::mat(seeds);
 		nwsum_sw = arma::sum(nw_sw, 1);
 		seeded = true;
@@ -290,7 +290,7 @@ int LDA::initialize() {
 void LDA::estimate() {
 
 	if (seeded)
-		nw += nw_sw;
+		nw += nw_sw; // add pseudo count
 
     if (verbose && thread > 1 && batch != M) {
         Rprintf(" ...using up to %d threads for distributed computing\n", thread);
