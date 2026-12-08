@@ -8,6 +8,7 @@
 ^_pkgdown\.yml$
 ^docs$
 ^vignettes/pkgdown$
+^revdep$
 ^\.github$
 ^\.positai$
 ^\.claude$
