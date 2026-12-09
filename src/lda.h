@@ -337,9 +337,9 @@ void LDA::estimate() {
                 }
 
 				// local topic assignment
-                arma::mat nw__(K, V);
-                arma::colvec nwsum__(K);
-                arma::colvec prob(K);//(K, arma::fill::value(1.0 / K));
+                arma::mat nw__(K, V, arma::fill::zeros);
+                arma::colvec nwsum__(K, arma::fill::zeros);
+                arma::colvec prob(K, arma::fill::value(1.0 / K));
                 int change__ = 0;
                 for (int i = 0; i < iter_inc; i++) {
                     for (int m = begin; m < end; ++m) {

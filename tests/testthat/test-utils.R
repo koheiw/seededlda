@@ -19,7 +19,6 @@ slda <- textmodel_seededlda(dfmt, dict, residual = TRUE, weight = 0.02,
                             min_termfreq = 10)
 
 test_that("divergence() is working", {
-	skip_on_cran()
 
 	# in-sample
 	div1 <- divergence(lda)
