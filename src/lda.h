@@ -98,7 +98,8 @@ class LDA {
     arma::mat phi; // phi: topic-word distributions, size K x V
 
     // random number generators
-    std::default_random_engine generator;
+    //std::default_random_engine generator;
+    std::minstd_rand0 generator;
     std::uniform_int_distribution<int> random_topic;
     std::uniform_real_distribution<double> random_prob;
 
@@ -122,7 +123,8 @@ class LDA {
     void estimate();
     int sample(int m, int n, int w, const arma::colvec &prob,
                arma::mat &nw__, arma::colvec &nwsum__,
-               std::default_random_engine &generator__);
+               std::minstd_rand0 &generator__);
+               //std::default_random_engine &generator__);
     void compute_theta();
     void compute_phi();
 
@@ -247,7 +249,8 @@ int LDA::initialize() {
     if (verbose)
         Rprintf(" ...initializing\n");
 
-    std::default_random_engine generator(random);
+    //std::default_random_engine generator(random);
+    std::minstd_rand0 generator(random);
     std::uniform_real_distribution< double > random_prob(0, 1);
     std::uniform_int_distribution< int > random_topic(0, K - 1);
 
@@ -316,7 +319,8 @@ void LDA::estimate() {
 
         change = 0;
 #if QUANTEDA_USE_TBB
-        tbb::enumerable_thread_specific<std::default_random_engine> gen(generator);
+        //tbb::enumerable_thread_specific<std::default_random_engine> gen(generator);
+        tbb::enumerable_thread_specific<std::minstd_rand0> gen(generator);
         tbb::task_arena arena(thread);
         arena.execute([&]{
             tbb::parallel_for(tbb::blocked_range<int>(0, M, batch), [&](tbb::blocked_range<int> r) {
@@ -325,7 +329,8 @@ void LDA::estimate() {
                 int end = r.end();
 #else
                 //auto &generator__ = generator; // disagree with TBB code
-                std::default_random_engine generator__(generator);
+                //std::default_random_engine generator__(generator);
+                std::minstd_rand0 generator__(generator);
                 int begin = 0;
                 int end = M;
 #endif
@@ -406,7 +411,8 @@ void LDA::estimate() {
 int LDA::sample(int m, int n, int w,
                 const arma::colvec &prob,
                 arma::mat &nw__, arma::colvec &nwsum__,
-                std::default_random_engine &generator__) {
+                std::minstd_rand0 &generator__) {
+                //std::default_random_engine &generator__) {
 
     // remove z_i from the count variables
     int topic = z[m][n];
