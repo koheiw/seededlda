@@ -18,7 +18,7 @@ test_that("seeded LDA is working", {
                             sifi = c("alien*", "star", "space")))
 
     set.seed(1234)
-    lda <- textmodel_seededlda(dfmt, dict, residual = TRUE, weight = 0.02,
+    lda <- textmodel_seededlda(dfmt, dict, residual = TRUE, weight = 0.05,
                                min_termfreq = 10)
 
     expect_equal(dim(terms(lda, 10)), c(10, 3))
@@ -40,7 +40,7 @@ test_that("seeded LDA is working", {
         lda$residual, 1
     )
     expect_equal(
-        lda$weight, 0.02
+        lda$weight, 0.05
     )
     expect_false(
         any(sifi %in% terms(lda)[,"other"])
