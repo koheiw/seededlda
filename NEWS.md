@@ -1,3 +1,7 @@
+## Changes in v1.5.1
+
+- Fix the C++ code to produce consistent results on platforms with clang.
+
 ## Changes in v1.5.0
 
 - Significantly reduce the execution time of distributed LDA by improving random number generation.
