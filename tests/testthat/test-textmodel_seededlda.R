@@ -27,6 +27,9 @@ test_that("seeded LDA is working", {
         colnames(terms(lda)),
         c("romance", "sifi", "other")
     )
+
+    print(terms(lda))
+
     expect_false(
         any(sifi %in% terms(lda)[,"romance"])
     )
