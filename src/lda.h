@@ -6,7 +6,7 @@
  * 	Graduate School of Information Sciences
  * 	Tohoku University
  *
- * Copyright (C) 2020-2023 by
+ * Copyright (C) 2020-2026 by
  *
  * 	Kohei Watanabe
  * 	watanabe.kohei@gmail.com
@@ -66,7 +66,6 @@ class LDA {
     int max_iter; // number of Gibbs sampling iterations
     int iter; // the current iteration of the training
     double min_delta; // criteria for convergence
-    int random; // seed for random number generation
     int batch; // size of subsets to distribute
     bool verbose; // print progress messages
     int thread; // numeber of thread in parallel processing
@@ -98,8 +97,8 @@ class LDA {
     arma::mat phi; // phi: topic-word distributions, size K x V
 
     // random number generators
-    //std::default_random_engine generator;
-    std::minstd_rand0 generator;
+    int seed_rand; // seed for random number generation
+    std::minstd_rand0 engine_rand;
     std::uniform_int_distribution<int> random_topic;
     std::uniform_real_distribution<double> random_prob;
 
@@ -108,7 +107,7 @@ class LDA {
     // constructor
     LDA(int k, std::vector<double> alpha, std::vector<double> beta, double gamma,
         int max_iter, double min_delta, double adjust,
-        int random, int batch, bool verbose, int thread);
+        int seed_rand, int batch, bool verbose, int thread);
 
     // set default values for variables
     void set_default_values(int k);
@@ -123,15 +122,14 @@ class LDA {
     void estimate();
     int sample(int m, int n, int w, const arma::colvec &prob,
                arma::mat &nw__, arma::colvec &nwsum__,
-               std::minstd_rand0 &generator__);
-               //std::default_random_engine &generator__);
+               std::minstd_rand0 &engine_rand__);
     void compute_theta();
     void compute_phi();
 
 };
 
 LDA::LDA(int k, std::vector<double> alpha, std::vector<double> beta, double gamma, int max_iter,
-         double min_delta, double adjust, int random, int batch, bool verbose, int thread) {
+         double min_delta, double adjust, int seed_rand, int batch, bool verbose, int thread) {
 
 	set_default_values(k);
 
@@ -158,7 +156,7 @@ LDA::LDA(int k, std::vector<double> alpha, std::vector<double> beta, double gamm
     if (0 < thread)
         this->thread = thread;
     this->min_delta = min_delta;
-    this->random = random;
+    this->seed_rand = seed_rand;
     this->batch = batch;
     this->verbose = verbose;
 
@@ -178,7 +176,7 @@ void LDA::set_default_values(int k) {
     iter = 0;
     verbose = false;
     min_delta = -1.0;
-    random = 1234;
+    seed_rand = 1234;
     gamma = 0;
     fd = std::vector<bool>(M);
     thread = -1;
@@ -249,10 +247,9 @@ int LDA::initialize() {
     if (verbose)
         Rprintf(" ...initializing\n");
 
-    //std::default_random_engine generator(random);
-    std::minstd_rand0 generator(random);
-    std::uniform_real_distribution< double > random_prob(0, 1);
-    std::uniform_int_distribution< int > random_topic(0, K - 1);
+    std::minstd_rand0 engine_rand(seed_rand);
+    std::uniform_real_distribution<double> random_prob(0, 1);
+    std::uniform_int_distribution<int> random_topic(0, K - 1);
 
     theta = arma::mat(M, K, arma::fill::zeros);
     phi = arma::mat(K, V, arma::fill::zeros);
@@ -270,7 +267,7 @@ int LDA::initialize() {
     for (int m = 0; m < M; ++m) {
     	z[m] = Text((int)ndsum(m));
         for (std::size_t i = 0; i < texts[m].size(); i++) {
-            unsigned int topic = random_topic(generator);
+            unsigned int topic = random_topic(engine_rand);
             int w = texts[m][i];
             z[m][i] = topic;
             // number of words in document m assigned to topic j
@@ -319,18 +316,15 @@ void LDA::estimate() {
 
         change = 0;
 #if QUANTEDA_USE_TBB
-        //tbb::enumerable_thread_specific<std::default_random_engine> gen(generator);
-        tbb::enumerable_thread_specific<std::minstd_rand0> gen(generator);
+        tbb::enumerable_thread_specific<std::minstd_rand0> gen(engine_rand);
         tbb::task_arena arena(thread);
         arena.execute([&]{
             tbb::parallel_for(tbb::blocked_range<int>(0, M, batch), [&](tbb::blocked_range<int> r) {
-            	auto &generator__ = gen.local();
+            	auto &engine_rand__ = gen.local();
                 int begin = r.begin();
                 int end = r.end();
 #else
-                //auto &generator__ = generator; // disagree with TBB code
-                //std::default_random_engine generator__(generator);
-                std::minstd_rand0 generator__(generator);
+                std::minstd_rand0 engine_rand__(engine_rand);
                 int begin = 0;
                 int end = M;
 #endif
@@ -358,7 +352,7 @@ void LDA::estimate() {
                         for (std::size_t n = 0; n < texts[m].size(); n++) {
                             int w = texts[m][n];
                             unsigned int topic = sample(m, n, w, prob, nw__, nwsum__,
-                                                        generator__);
+                                                        engine_rand__);
                             if (z[m][n] != topic) {
                                 change__++;
                                 z[m][n] = topic;
@@ -411,8 +405,7 @@ void LDA::estimate() {
 int LDA::sample(int m, int n, int w,
                 const arma::colvec &prob,
                 arma::mat &nw__, arma::colvec &nwsum__,
-                std::minstd_rand0 &generator__) {
-                //std::default_random_engine &generator__) {
+                std::minstd_rand0 &engine_rand__) {
 
     // remove z_i from the count variables
     int topic = z[m][n];
@@ -435,7 +428,7 @@ int LDA::sample(int m, int n, int w,
     p = arma::cumsum(p);
 
     // scaled sample because of unnormalized p[]
-    double u = random_prob(generator__) * p[K - 1];
+    double u = random_prob(engine_rand__) * p[K - 1];
 
     // inverse-CDF sampling
     for (int k = 0; k < K; k++) {

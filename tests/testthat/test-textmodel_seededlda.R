@@ -28,8 +28,6 @@ test_that("seeded LDA is working", {
         c("romance", "sifi", "other")
     )
 
-    print(terms(lda))
-
     expect_false(
         any(sifi %in% terms(lda)[,"romance"])
     )

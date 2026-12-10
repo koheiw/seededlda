@@ -1,6 +1,6 @@
 ## Changes in v1.5.1
 
-- Fix the C++ code to produce consistent results on platforms with clang.
+- Specify the random number generator in C++ to produce consistent results across platforms including Clang-based systems such as MacOS. 
 
 ## Changes in v1.5.0
 
