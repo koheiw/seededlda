@@ -231,7 +231,7 @@ test_that("LDA works with empty documents", {
 })
 
 test_that("model argument works with LDA", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dfmt_train <- dfm_trim(head(dfmt, 450))
     dfmt_test <- dfm_trim(tail(dfmt, 50))

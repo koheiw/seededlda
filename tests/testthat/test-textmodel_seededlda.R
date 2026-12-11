@@ -12,7 +12,7 @@ dfmt <- dfm(toks) %>%
 sifi <- c("space", "mars", "alien", "earth")
 
 test_that("seeded LDA is working", {
-	skip_on_cran()
+	#skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
@@ -119,7 +119,7 @@ test_that("seeded LDA is working", {
 })
 
 test_that("seeded LDA is working", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*", "couples"),
                             sifi = c("alien*", "star", "space", "dragon")))
@@ -135,7 +135,7 @@ test_that("seeded LDA is working", {
 })
 
 test_that("model argument works with seeded LDA", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("lover", "couple", "marige"),
                             sifi = c("aliens", "star", "space")))
@@ -176,7 +176,7 @@ test_that("model argument works with seeded LDA", {
 })
 
 test_that("works similar way as before v0.9", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
@@ -194,7 +194,7 @@ test_that("works similar way as before v0.9", {
 
 
 test_that("distributed LDA works", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
@@ -229,7 +229,7 @@ test_that("distributed LDA works", {
 
 
 test_that("auto_iter works", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
