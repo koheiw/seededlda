@@ -12,7 +12,8 @@ dfmt <- dfm(toks) %>%
 sifi <- c("space", "mars", "alien", "earth")
 
 test_that("seeded LDA is working", {
-	#skip_on_cran()
+
+	skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
