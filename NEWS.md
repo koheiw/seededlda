@@ -1,3 +1,7 @@
+## Changes in v1.5.1
+
+- Specify the random number generator in C++ to produce consistent results across platforms including Clang-based systems such as MacOS. 
+
 ## Changes in v1.5.0
 
 - Significantly reduce the execution time of distributed LDA by improving random number generation.
