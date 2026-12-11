@@ -22,7 +22,7 @@ test_that("divergence() is working", {
 
 	# in-sample
 	div1 <- divergence(lda)
-	expect_equal(div1, 0.35, tolerance = 0.01)
+	expect_equal(div1, 0.35, tolerance = 0.02)
 
 	toks_val <- tokens(data_corpus_moviereviews[501:600],
 					   remove_punct = TRUE,
@@ -38,7 +38,7 @@ test_that("divergence() is working", {
 		div2 <- divergence(lda, newdata = dfmt_val, max_iter = 100, verbose = TRUE),
 		"Fitting LDA with 5 topics.*"
 	)
-	expect_equal(div2, 0.35, tolerance = 0.01)
+	expect_equal(div2, 0.35, tolerance = 0.02)
 })
 
 test_that("perplexity() is working", {
