@@ -1,11 +1,13 @@
-pandoc: 3.1.11
-pkgdown: 2.0.9
+pandoc: '3.10'
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
-  basic: pkgdown/basic.html
-  distributed: pkgdown/distributed.html
-  performance: pkgdown/performance.html
-  seeded: pkgdown/seeded.html
-  sequential: pkgdown/sequential.html
-last_built: 2024-06-18T06:44Z
-
+  pkgdown/basic: pkgdown/basic.html
+  pkgdown/distributed: pkgdown/distributed.html
+  pkgdown/performance: pkgdown/performance.html
+  pkgdown/seeded: pkgdown/seeded.html
+  pkgdown/sequential: pkgdown/sequential.html
+last_built: 2026-12-13T08:21Z
+urls:
+  reference: https://koheiw.github.io/seededlda/reference
+  article: https://koheiw.github.io/seededlda/articles
