@@ -51,7 +51,7 @@ microbenchmark(
 	"seededlda seri" = textmodel_lda(dfmt, k = 10),
 	"seededlda para" = textmodel_lda(dfmt, k = 10, batch_size = 0.01),
 	"seededlda auto" = textmodel_lda(dfmt, k = 10, batch_size = 0.01, auto_iter = TRUE),
-	times = 10
+	times = 10, unit = "s"
 ) |>
 autoplot(log = FALSE)
 ```
@@ -64,7 +64,7 @@ microbenchmark(
 	"seededlda seri" = textmodel_lda(dfmt, k = 50),
 	"seededlda para" = textmodel_lda(dfmt, k = 50, batch_size = 0.01),
 	"seededlda auto" = textmodel_lda(dfmt, k = 50, batch_size = 0.01, auto_iter = TRUE),
-	times = 10
+	times = 10, unit = "s"
 ) |>
 autoplot(log = FALSE)
 ```

@@ -13,7 +13,6 @@ sifi <- c("space", "mars", "alien", "earth")
 
 test_that("LDA is working", {
 
-    skip_on_os("mac")
     skip_on_cran()
 
     set.seed(1234)
@@ -117,8 +116,7 @@ test_that("alpha and beta work", {
 
 test_that("adjust_alpha works", {
 
-	skip_on_os("mac")
-	skip_on_cran()
+	#skip_on_cran()
 
 	set.seed(1234)
 	lda <- textmodel_lda(dfmt, max_iter = 200, adjust_alpha = 0.5)
@@ -231,7 +229,7 @@ test_that("LDA works with empty documents", {
 })
 
 test_that("model argument works with LDA", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dfmt_train <- dfm_trim(head(dfmt, 450))
     dfmt_test <- dfm_trim(tail(dfmt, 50))

@@ -13,13 +13,13 @@ sifi <- c("space", "mars", "alien", "earth")
 
 test_that("seeded LDA is working", {
 
-	skip_on_os("mac")
+	skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
 
     set.seed(1234)
-    lda <- textmodel_seededlda(dfmt, dict, residual = TRUE, weight = 0.02,
+    lda <- textmodel_seededlda(dfmt, dict, residual = TRUE, weight = 0.05,
                                min_termfreq = 10)
 
     expect_equal(dim(terms(lda, 10)), c(10, 3))
@@ -28,6 +28,7 @@ test_that("seeded LDA is working", {
         colnames(terms(lda)),
         c("romance", "sifi", "other")
     )
+
     expect_false(
         any(sifi %in% terms(lda)[,"romance"])
     )
@@ -41,7 +42,7 @@ test_that("seeded LDA is working", {
         lda$residual, 1
     )
     expect_equal(
-        lda$weight, 0.02
+        lda$weight, 0.05
     )
     expect_false(
         any(sifi %in% terms(lda)[,"other"])
@@ -100,7 +101,7 @@ test_that("seeded LDA is working", {
         print(lda),
         paste0("\nCall:\n",
                "textmodel_seededlda(x = dfmt, dictionary = dict, residual = TRUE, \n" ,
-               "    weight = 0.02, min_termfreq = 10)\n\n",
+               "    weight = 0.05, min_termfreq = 10)\n\n",
                "3 topics; 500 documents; 22,544 features."),
         fixed = TRUE
     )
@@ -119,7 +120,7 @@ test_that("seeded LDA is working", {
 })
 
 test_that("seeded LDA is working", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*", "couples"),
                             sifi = c("alien*", "star", "space", "dragon")))
@@ -135,7 +136,7 @@ test_that("seeded LDA is working", {
 })
 
 test_that("model argument works with seeded LDA", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("lover", "couple", "marige"),
                             sifi = c("aliens", "star", "space")))
@@ -176,7 +177,7 @@ test_that("model argument works with seeded LDA", {
 })
 
 test_that("works similar way as before v0.9", {
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
@@ -194,8 +195,7 @@ test_that("works similar way as before v0.9", {
 
 
 test_that("distributed LDA works", {
-
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
@@ -230,8 +230,7 @@ test_that("distributed LDA works", {
 
 
 test_that("auto_iter works", {
-
-    skip_on_cran()
+    #skip_on_cran()
 
     dict <- dictionary(list(romance = c("love*", "couple*"),
                             sifi = c("alien*", "star", "space")))
