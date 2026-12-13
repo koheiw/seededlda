@@ -1,0 +1,105 @@
+# seededlda: the package for semi-supervised topic modeling
+
+**seededlda** is an R package that implements Seeded LDA (Latent
+Dirichlet Allocation) for semi-supervised topic modeling based on
+**quanteda**. Initially, the package was a simple wrapper around the
+**topicmodels** package, but it was fully rewritten in C++ using the
+[GibbsLDA++ library](http://gibbslda.sourceforge.net/) and submitted to
+CRAN as version 0.5 in 2020. The package was further developed to add
+the sequential classification (Sequential LDA) and parallel computing
+(Distributed LDA) capabilities and released as version 1.0 in 2023.
+
+[**keyATM**](https://github.com/keyATM/keyATM) is the latest addition to
+the semi-supervised topic models. The users of Seeded LDA are also
+encouraged to download that package.
+
+## Installation
+
+From CRAN:
+
+``` r
+
+install.packages("seededlda")
+```
+
+From Github:
+
+``` r
+
+devtools::install_github("koheiw/seededlda")
+```
+
+## Examples
+
+Please visit the package website for examples:
+
+- [Introduction](https://koheiw.github.io/seededlda/articles/pkgdown/basic.html):
+  basic functions of the package
+- [Distributed
+  LDA](https://koheiw.github.io/seededlda/articles/pkgdown/distributed.html):
+  topic modeling with parallel computing
+- [Seeded
+  LDA](https://koheiw.github.io/seededlda/articles/pkgdown/seeded.html):
+  semi-supervised topic modeling
+- [Sequential
+  LDA](https://koheiw.github.io/seededlda/articles/pkgdown/sequential.html):
+  sentence-level topic modeling
+
+Please read the following papers on the algorithms.
+
+- Watanabe, K., & Baturo, A. (2023). Seeded Sequential LDA: A
+  Semi-Supervised Algorithm for Topic-Specific Analysis of Sentences.
+  Social Science Computer Review.
+  <https://doi.org/10.1177/08944393231178605>
+- Watanabe, K. (2023). Speed Up Topic Modeling: Distributed Computing
+  and Convergence Detection for LDA, [working
+  paper](https://blog.koheiw.net/wp-content/uploads/2023/05/Distributed-LDA-02.pdf).
+
+## Other publications
+
+Please read the following papers for how to apply seeded-LDA in social
+science research:
+
+- Curini, L., & Vignoli, V. (2021). Committed Moderates and Uncommitted
+  Extremists: Ideological Leaning and Parties’ Narratives on Military
+  Interventions in Italy. Foreign Policy Analysis, 17(3), 1–20.
+  <https://doi.org/10.1093/fpa/orab016>
+
+# Package index
+
+## All functions
+
+- [`as.dictionary(`*`<textmodel_lda>`*`)`](https://koheiw.github.io/seededlda/reference/as.dictionary.textmodel_lda.md)
+  : Create a dictionary from topic terms
+- [`data_corpus_moviereviews`](https://koheiw.github.io/seededlda/reference/data_corpus_moviereviews.md)
+  : Movie reviews from Pang and Lee (2004)
+- [`divergence()`](https://koheiw.github.io/seededlda/reference/divergence.md)
+  : Optimize the number of topics for LDA
+- [`perplexity()`](https://koheiw.github.io/seededlda/reference/perplexity.md)
+  : Optimize the hyper-parameters for LDA
+- [`sizes()`](https://koheiw.github.io/seededlda/reference/sizes.md) :
+  Compute the sizes of topics
+- [`terms()`](https://koheiw.github.io/seededlda/reference/terms.md) :
+  Extract most likely terms
+- [`textmodel_lda()`](https://koheiw.github.io/seededlda/reference/textmodel_lda.md)
+  : Unsupervised latent Dirichlet allocation
+- [`textmodel_seededlda()`](https://koheiw.github.io/seededlda/reference/textmodel_seededlda.md)
+  : Semisupervised latent Dirichlet allocation
+- [`textmodel_seqlda()`](https://koheiw.github.io/seededlda/reference/textmodel_seqlda.md)
+  : Sequential latent Dirichlet allocation
+- [`topics()`](https://koheiw.github.io/seededlda/reference/topics.md) :
+  Extract most likely topics
+
+# Articles
+
+### All vignettes
+
+- [Introduction to
+  seededlda](https://koheiw.github.io/seededlda/articles/pkgdown/basic.md):
+- [Distributed
+  LDA](https://koheiw.github.io/seededlda/articles/pkgdown/distributed.md):
+- [Benchmaking](https://koheiw.github.io/seededlda/articles/pkgdown/performance.md):
+- [Seeded
+  LDA](https://koheiw.github.io/seededlda/articles/pkgdown/seeded.md):
+- [Sequential
+  LDA](https://koheiw.github.io/seededlda/articles/pkgdown/sequential.md):
