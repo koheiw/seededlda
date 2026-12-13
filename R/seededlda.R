@@ -85,13 +85,13 @@ textmodel_seededlda.dfm <- function(
     	        seeds, NULL, batch_size, include_data, verbose)
 
     build_seededlda(
-		model = temp,
-		dictionary = dictionary,
-		valuetype = valuetype,
-		case_insensitive = case_insensitive,
-		seeds = seeds, # TODO: change to omega?
-		residual = residual,
-		weight = weight
+      model = temp,
+      dictionary = dictionary,
+      valuetype = valuetype,
+      case_insensitive = case_insensitive,
+      seeds = seeds, # TODO: change to omega?
+      residual = residual,
+      weight = weight
     )
 }
 
@@ -105,9 +105,9 @@ print.textmodel_lda <- function(x, ...) {
     cat("\nCall:\n")
     print(x$call)
     cat("\n", prettyNum(x$k, big.mark = ","), " topics; ",
-    	prettyNum(nrow(x$theta), big.mark = ","), " documents; ",
-    	prettyNum(ncol(x$phi), big.mark = ","), " features.",
-        "\n", sep = "")
+      prettyNum(nrow(x$theta), big.mark = ","), " documents; ",
+      prettyNum(ncol(x$phi), big.mark = ","), " features.",
+      "\n", sep = "")
 }
 
 #' Extract most likely terms

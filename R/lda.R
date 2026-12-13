@@ -135,6 +135,18 @@ textmodel_lda.dfm <- function(
     	NULL, words, batch_size, include_data, verbose)
 }
 
+#' @export
+textmodel_lda.tokens_xptr <- function(
+		x, k = 10, max_iter = 2000, auto_iter = FALSE, alpha = 0.5, beta = 0.1, gamma = 0,
+		adjust_alpha = 0.0, model = NULL, update_model = FALSE, batch_size = 1.0,
+		include_data = TRUE, verbose = quanteda_options("verbose")
+) {
+	label <- paste0("topic", seq_len(k))
+	words <- NULL
+	lda(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alpha,
+		NULL, words, batch_size, include_data, verbose)
+}
+
 is.textmodel_lda <- function(x) {
     "textmodel_lda" %in% class(x)
 }
@@ -155,10 +167,17 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     include_data <- check_logical(include_data, strict = TRUE)
     verbose <- check_logical(verbose, strict = TRUE)
 
+    if (is.dfm(x)) {
+    	feat <- featnames(x)
+    } else {
+    	feat <- c("", types(x))
+    }
+
     if (is.null(seeds))
-        seeds <- Matrix::Matrix(0, nrow = nfeat(x), ncol = k)
+    	seeds <- Matrix::Matrix(0, nrow = length(feat), ncol = k)
     if (is.null(words))
-        words <- Matrix::Matrix(0, nrow = nfeat(x), ncol = k)
+    	words <- Matrix::Matrix(0, nrow = length(feat), ncol = k)
+
     if (auto_iter) {
         min_delta <- 0.0
     } else {
@@ -189,16 +208,21 @@ lda <- function(x, k, label, max_iter, auto_iter, alpha, beta, gamma, adjust_alp
     dimnames(temp$phi) <- list(label, colnames(x))
     dimnames(temp$theta) <- list(rownames(x), label)
     if (include_data) {
-    	temp$data <- x
+    	if (is.dfm(x)) {
+    		temp$data <- x
+    	} else if (is.tokens_xptr(x)) {
+    		temp$data <- as.tokens(x)
+    	}
     } else {
     	temp$data <- NULL
     }
 
     build_lda(
-		model = temp,
-		batch_size = batch_size,
-		concatenator = meta(x, field = "concatenator", type = "object"),
-		ntoken = ntoken(x),
-		call = try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)
+      model = temp,
+      batch_size = batch_size,
+      concatenator = meta(x, field = "concatenator", type = "object"),
+      ntoken = ntoken(x),
+      call = try(match.call(sys.function(-2), call = sys.call(-2)), silent = TRUE)
     )
+
 }
